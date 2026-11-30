@@ -14,6 +14,11 @@ const boardSchema = new mongoose.Schema({
         default: ""
     },
 
+    background: {
+    type: String,
+    default: "#7665d9"
+    },
+    
     isArchived: {
         type: Boolean,
         default: false

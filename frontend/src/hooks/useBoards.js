@@ -40,17 +40,15 @@ export default useBoards;
 */
 
 
+
 import { useState, useEffect } from "react";
 
 function useBoards() {
-
     const [boards, setBoards] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
-
-        // Temporary sample data instead of calling the backend
         const mockBoards = [
             {
                 _id: "1",
@@ -76,14 +74,25 @@ function useBoards() {
 
         setBoards(mockBoards);
         setLoading(false);
-
     }, []);
+
+    const addBoard = (newBoard) => {
+        setBoards((previousBoards) => [
+            ...previousBoards,
+            {
+                ...newBoard,
+                _id: Date.now().toString()
+            }
+        ]);
+    };
 
     return {
         boards,
         loading,
-        error
+        error,
+        addBoard
     };
 }
 
 export default useBoards;
+

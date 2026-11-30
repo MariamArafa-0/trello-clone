@@ -7,7 +7,7 @@ export const createBoard = async (req, res) => {
 
     try {
 
-        const { title, description } = req.body;
+        const { title, description, background } = req.body;
 
         if (!title || !title.trim()) {
             return res.status(400).json({
@@ -19,6 +19,7 @@ export const createBoard = async (req, res) => {
 
             title: title.trim(),
             description: description || "",
+            background: background || "#7665d9",
             owner: req.user._id,
             members: [req.user._id]
 
@@ -161,7 +162,7 @@ export const updateBoard = async (req, res) => {
         }
 
         // 4. Get the updated information from the request body
-        const { title, description, isArchived } = req.body;
+        const { title, description, isArchived, background } = req.body;
 
         // 5. Validate the title if provided
         //only change the title if the client actually provided it.
@@ -195,6 +196,16 @@ export const updateBoard = async (req, res) => {
             }
 
             board.isArchived = isArchived;
+        }
+        // Update background if provided
+        if (background !== undefined) {
+            if (typeof background !== "string" || !background.trim()) {
+                return res.status(400).json({
+                    message: "Background must be a valid string"
+                });
+            }
+
+            board.background = background;
         }
 
         await board.save();
