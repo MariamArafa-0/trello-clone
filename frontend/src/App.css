@@ -1,6 +1,4 @@
-/* =========================
-   1. Global & Base
-========================= */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -20,9 +18,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* =========================
-   2. Blue-to-White Gradient & Frosted Glass Card
-========================= */
+
 .auth-page,
 .profile-page {
   min-height: 100vh;
@@ -31,7 +27,7 @@ body {
   justify-content: center;
   align-items: center;
   padding: 32px 16px;
-  /* Soft Trello Blue grading smoothly into crisp white */
+ 
   background: linear-gradient(135deg, #b8d6ff 0%, #dcebff 45%, #ffffff 100%);
 }
 
@@ -39,12 +35,12 @@ body {
 .profile-card {
   width: 100%;
   max-width: 410px;
-  /* Frosted Glassmorphism Effect */
+
   background: rgba(255, 255, 255, 0.62);
   backdrop-filter: blur(300px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 20px; /* Smooth rounded corners */
+  border-radius: 20px;
   padding: 38px 36px;
   box-shadow: 0 12px 32px rgba(12, 102, 228, 0.12);
 }
@@ -53,7 +49,7 @@ body {
   max-width: 520px;
 }
 
-/* Trello Logo Header */
+
 .auth-card::before {
   content: "Trello";
   display: flex;
@@ -88,9 +84,7 @@ body {
   margin-bottom: 24px;
 }
 
-/* =========================
-   3. Softer Rounded Inputs
-========================= */
+
 .auth-card form,
 .profile-card form {
   display: flex;
@@ -105,7 +99,7 @@ body {
   margin-bottom: 14px;
   background-color: rgba(255, 255, 255, 0.78);
   border: 1.5px solid rgba(12, 102, 228, 0.18);
-  border-radius: 12px; /* Less pointed corners */
+  border-radius: 12px; 
   font-size: 14px;
   font-family: inherit;
   color: #172b4d;
@@ -145,9 +139,7 @@ body {
   resize: vertical;
 }
 
-/* =========================
-   4. Softer Rounded Buttons
-========================= */
+
 .auth-card button[type="submit"],
 .profile-card button[type="submit"] {
   width: 100%;
@@ -156,7 +148,7 @@ body {
   background: linear-gradient(135deg, #0c66e4, #1d7afc);
   color: #ffffff;
   border: none;
-  border-radius: 12px; /* Less pointed button corners */
+  border-radius: 12px; 
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -184,9 +176,7 @@ body {
   cursor: not-allowed;
 }
 
-/* =========================
-   5. Links & Messages
-========================= */
+
 .auth-card > p:last-of-type {
   text-align: center;
   margin-top: 22px;
@@ -227,9 +217,7 @@ body {
   font-size: 13px;
 }
 
-/* =========================
-   6. Profile Extras
-========================= */
+
 .profile-avatar {
   width: 88px;
   height: 88px;
@@ -249,9 +237,7 @@ body {
   margin-bottom: 6px;
 }
 
-/* =========================
-   7. Mobile Responsive
-========================= */
+
 @media (max-width: 480px) {
   .auth-card,
   .profile-card {
