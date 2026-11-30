@@ -1,0 +1,333 @@
+/* =========================
+   1. Global & Base
+========================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Noto Sans", sans-serif;
+  color: #172b4d;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================
+   2. Blue-to-White Gradient & Frosted Glass Card
+========================= */
+.auth-page,
+.profile-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px 16px;
+  /* Soft Trello Blue grading smoothly into crisp white */
+  background: linear-gradient(135deg, #b8d6ff 0%, #dcebff 45%, #ffffff 100%);
+}
+
+.auth-card,
+.profile-card {
+  width: 100%;
+  max-width: 410px;
+  /* Frosted Glassmorphism Effect */
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(300px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px; /* Smooth rounded corners */
+  padding: 38px 36px;
+  box-shadow: 0 12px 32px rgba(12, 102, 228, 0.12);
+}
+
+.profile-card {
+  max-width: 520px;
+}
+
+/* Trello Logo Header */
+.auth-card::before {
+  content: "Trello";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #0c66e4;
+  margin-bottom: 18px;
+  padding-left: 3px;
+  background-repeat: no-repeat;
+  background-position: calc(50% - 46px) center;
+  background-size: 30px 30px;
+ 
+}
+
+.auth-card h1,
+.profile-card h1 {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #172b4d;
+  margin-bottom: 6px;
+}
+
+.auth-card > p:first-of-type,
+.profile-card > p:first-of-type {
+  text-align: center;
+  font-size: 14px;
+  color: #5e6c84;
+  margin-bottom: 24px;
+}
+
+/* =========================
+   3. Softer Rounded Inputs
+========================= */
+.auth-card form,
+.profile-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-card input,
+.profile-card input,
+.profile-card textarea {
+  width: 100%;
+  padding: 11px 15px;
+  margin-bottom: 14px;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(12, 102, 228, 0.18);
+  border-radius: 12px; /* Less pointed corners */
+  font-size: 14px;
+  font-family: inherit;
+  color: #172b4d;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.auth-card input::placeholder,
+.profile-card input::placeholder,
+.profile-card textarea::placeholder {
+  color: #6b778c;
+}
+
+.auth-card input:hover:not(:disabled),
+.profile-card input:hover:not(:disabled),
+.profile-card textarea:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(12, 102, 228, 0.4);
+}
+
+.auth-card input:focus,
+.profile-card input:focus,
+.profile-card textarea:focus {
+  background-color: #ffffff;
+  border-color: #0c66e4;
+  box-shadow: 0 0 0 3px rgba(12, 102, 228, 0.15);
+}
+
+.profile-card input:disabled {
+  background-color: rgba(244, 245, 247, 0.7);
+  color: #7a869a;
+  cursor: not-allowed;
+}
+
+.profile-card textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+/* =========================
+   4. Softer Rounded Buttons
+========================= */
+.auth-card button[type="submit"],
+.profile-card button[type="submit"] {
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #0c66e4, #1d7afc);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px; /* Less pointed button corners */
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(12, 102, 228, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.auth-card button[type="submit"]:hover:not(:disabled),
+.profile-card button[type="submit"]:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0055cc, #0c66e4);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(12, 102, 228, 0.35);
+}
+
+.auth-card button[type="submit"]:active:not(:disabled),
+.profile-card button[type="submit"]:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.auth-card button[type="submit"]:disabled,
+.profile-card button[type="submit"]:disabled {
+  background: #cfd8e3;
+  color: #8993a4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* =========================
+   5. Links & Messages
+========================= */
+.auth-card > p:last-of-type {
+  text-align: center;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(12, 102, 228, 0.12);
+  font-size: 14px;
+  color: #5e6c84;
+}
+
+.auth-card a {
+  color: #0c66e4;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-card a:hover {
+  text-decoration: underline;
+}
+
+.error,
+.error-message {
+  background-color: rgba(255, 236, 235, 0.9);
+  color: #ae2e24;
+  border-left: 3px solid #e2483d;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.success-message {
+  background-color: rgba(220, 255, 241, 0.9);
+  color: #216e4e;
+  border-left: 3px solid #22a06b;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* =========================
+   6. Profile Extras
+========================= */
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 24px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px rgba(12, 102, 228, 0.15);
+}
+
+.profile-card label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #44546f;
+  margin-bottom: 6px;
+}
+
+/* =========================
+   7. Mobile Responsive
+========================= */
+@media (max-width: 480px) {
+  .auth-card,
+  .profile-card {
+    padding: 28px 22px;
+    border-radius: 16px;
+  }
+}
+
+.back-to-board-btn {
+  position: fixed;
+  top: 20px;
+  left: 28px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #172b4d;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 22px rgba(12, 102, 228, 0.14);
+  cursor: pointer;
+  z-index: 50;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.back-to-board-btn::before {
+  content: "←";
+  font-size: 28px;
+  font-weight: 700;
+  
+}
+
+.back-to-board-btn:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: #0c66e4;
+  transform: translateX(-3px) scale(1.05);
+}
+
+
+.avatar-upload-section {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 24px;
+}
+
+.remove-avatar-badge {
+    position: absolute;
+    top: 88px;
+    right: -15px;
+
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f8f7f5;
+    color: #a5a09a;
+    border: 1px solid #ebe8e3;
+    border-radius: 50%;
+
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(80, 70, 60, 0.08);
+
+    transition: all 0.25s ease;
+}
+
+.remove-avatar-badge:hover {
+    background: #f1eae4;
+    color: #8b7465;
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(80, 70, 60, 0.12);
+}
