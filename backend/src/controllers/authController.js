@@ -13,7 +13,7 @@ export const registerUser=async (req,res)=>{
             return res.status(400).json({ message: "Invalid input" });
         }
 
-        const normalizedEmail=email.trim().toLowerCase();
+        const normalizedEmail=email.trim().toLowerCase(); 
         const normalizedUsername=username?.trim();
 
         const existingUser=await User.findOne({

@@ -1,6 +1,19 @@
 
 import mongoose from "mongoose";
 
+const backgroundSchema = new mongoose.Schema({
+    color: {
+        type: String,
+        default: "#0c66e4"
+    },
+    imageUrl: {
+        type: String,
+        default: ""
+    }
+}, {
+    _id: false
+});
+
 const boardSchema = new mongoose.Schema({
 
     title: {
@@ -14,6 +27,11 @@ const boardSchema = new mongoose.Schema({
         default: ""
     },
 
+    background: {
+        type: backgroundSchema,
+        default: () => ({ color: "#0c66e4" })
+    },
+    
     isArchived: {
         type: Boolean,
         default: false

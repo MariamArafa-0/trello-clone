@@ -65,19 +65,22 @@ export const updateMe=async(req,res)=>{
                     message: "Avatar URL must be a string"
                 });
             }
-            const value=avatarUrl.trim();
-            if(value){
-                try{
-                    const url= new URL(value);
-                    if(!["http:","https:"].includes(url.protocol)){
+           const value = avatarUrl.trim();
+        if (value) {
+           
+            if (!value.startsWith("data:image/")) {
+                try {
+                    const url = new URL(value);
+                    if (!["http:", "https:"].includes(url.protocol)) {
                         throw new Error("Invalid URL protocol");
                     }
-                }catch(error){
+                } catch (error) {
                     return res.status(400).json({
-                        message:"Invalid avatar URL"
+                        message: "Invalid avatar URL"
                     });
                 }
             }
+        }
              user.avatarUrl = value || undefined;
         }
         if (bio !== undefined) {
