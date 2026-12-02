@@ -215,7 +215,7 @@
     background: #912018;
     box-shadow: 0 3px 8px rgba(145, 32, 24, 0.25);
 }
-
+/**/
 .delete-confirmation-actions button:focus-visible {
     outline: 3px solid #85b8ff;
     outline-offset: 2px;
