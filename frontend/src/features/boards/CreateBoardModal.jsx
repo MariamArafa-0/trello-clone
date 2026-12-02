@@ -6,19 +6,41 @@ function CreateBoardModal(props) {
 
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const [background, setBackground] = useState("#7665d9");
+    const [background, setBackground] = useState("#0c66e4");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
 
         event.preventDefault();
 
+        if (isSubmitting || props.isSubmitting) {
+            return;
+        }
+
+        const trimmedTitle = title.trim();
+        if (!trimmedTitle) {
+            return;
+        }
+
         const newBoard = {
-            title: title,
-            description: description,
-            background: background
+            title: trimmedTitle,
+            description: description.trim(),
+            background: { color: background }
         };
 
-        props.onCreate(newBoard);
+        setIsSubmitting(true);
+
+        try {
+            const success = await props.onCreate(newBoard);
+
+            if (success) {
+                setTitle("");
+                setDescription("");
+                setBackground("#0c66e4");
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 //Conditional rendering
 //So when the Dashboard says the modal is closed, React displays nothing from this component.
@@ -84,10 +106,10 @@ function CreateBoardModal(props) {
 
                             <button
                                 type="button"
-                                className={background === "#7665d9" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#7665d9" }}
-                                onClick={() => setBackground("#7665d9")}
-                                aria-label="Purple background"
+                                className={background === "#0c66e4" ? "color-option selected" : "color-option"}
+                                style={{ backgroundColor: "#0c66e4" }}
+                                onClick={() => setBackground("#0c66e4")}
+                                aria-label="Primary blue background"
                             />
 
                             <button
@@ -100,26 +122,26 @@ function CreateBoardModal(props) {
 
                             <button
                                 type="button"
-                                className={background === "#199b7d" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#199b7d" }}
-                                onClick={() => setBackground("#199b7d")}
-                                aria-label="Green background"
+                                className={background === "#3b82f6" ? "color-option selected" : "color-option"}
+                                style={{ backgroundColor: "#3b82f6" }}
+                                onClick={() => setBackground("#3b82f6")}
+                                aria-label="Sky blue background"
                             />
 
                             <button
                                 type="button"
-                                className={background === "#e56b91" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#e56b91" }}
-                                onClick={() => setBackground("#e56b91")}
-                                aria-label="Pink background"
+                                className={background === "#5575d9" ? "color-option selected" : "color-option"}
+                                style={{ backgroundColor: "#5575d9" }}
+                                onClick={() => setBackground("#5575d9")}
+                                aria-label="Periwinkle blue background"
                             />
 
                             <button
                                 type="button"
-                                className={background === "#e9a23b" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#e9a23b" }}
-                                onClick={() => setBackground("#e9a23b")}
-                                aria-label="Orange background"
+                                className={background === "#174ea6" ? "color-option selected" : "color-option"}
+                                style={{ backgroundColor: "#174ea6" }}
+                                onClick={() => setBackground("#174ea6")}
+                                aria-label="Navy blue background"
                             />
 
                         </div>
@@ -147,8 +169,9 @@ function CreateBoardModal(props) {
                         <button
                             type="submit"
                             className="create-button"
+                            disabled={isSubmitting || props.isSubmitting}
                         >
-                            Create Board
+                            {isSubmitting ? "Creating..." : "Create Board"}
                         </button>
 
                     </div>

@@ -3,7 +3,7 @@
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(31, 27, 65, 0.55);
+    background: rgba(20, 45, 80, 0.52);
     backdrop-filter: blur(5px);
 
     display: flex;
@@ -47,14 +47,14 @@
 }
 
 .modal-header h2 {
-    color: #29244f;
+    color: #17365d;
     font-size: 23px;
 }
 
 .close-button {
     border: none;
-    background: #f1effa;
-    color: #6554c0;
+    background: #edf4ff;
+    color: #28578f;
     width: 34px;
     height: 34px;
     border-radius: 10px;
@@ -89,8 +89,8 @@
 
 .form-group input:focus,
 .form-group textarea:focus {
-    border-color: #7665d9;
-    box-shadow: 0 0 0 3px rgba(118, 101, 217, 0.12);
+    border-color: #0c66e4;
+    box-shadow: 0 0 0 3px rgba(12, 102, 228, 0.12);
 }
 
 .form-group textarea {
@@ -120,7 +120,7 @@
 }
 
 .color-option.selected {
-    box-shadow: 0 0 0 3px #29244f;
+    box-shadow: 0 0 0 3px #17365d;
 }
 
 /* Preview */
@@ -164,19 +164,24 @@
 }
 
 .cancel-button {
-    background: #f1eff7;
-    color: #655e7c;
+    background: #edf4ff;
+    color: #536780;
 }
 
 .cancel-button:hover {
-    background: #e6e2f1;
+    background: #e0edfc;
 }
 
 .create-button {
-    background: #7665d9;
+    background: #0c66e4;
     color: white;
 }
 
 .create-button:hover {
-    background: #5f4cc5;
+    background: #0055cc;
+}
+
+.create-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }

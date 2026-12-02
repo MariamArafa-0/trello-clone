@@ -9,9 +9,33 @@ export const createBoard = async (req, res) => {
 
         const { title, description, background } = req.body;
 
-        if (!title || !title.trim()) {
+        if (typeof title !== "string") {
+            return res.status(400).json({
+                message: "Board title must be a string"
+            });
+        }
+
+        if (!title.trim()) {
             return res.status(400).json({
                 message: "Board title is required"
+            });
+        }
+
+        if (description !== undefined && typeof description !== "string") {
+            return res.status(400).json({
+                message: "Description must be a string"
+            });
+        }
+
+        if (background !== undefined && (
+            !background ||
+            typeof background !== "object" ||
+            Array.isArray(background) ||
+            (background.color !== undefined && typeof background.color !== "string") ||
+            (background.imageUrl !== undefined && typeof background.imageUrl !== "string")
+        )) {
+            return res.status(400).json({
+                message: "Background must contain a color and/or image URL as strings"
             });
         }
 
@@ -19,7 +43,9 @@ export const createBoard = async (req, res) => {
 
             title: title.trim(),
             description: description || "",
-            background: background || "#7665d9",
+            background: typeof background === "string"
+            ? { color: background }
+            : background || { color: "#0c66e4" },
             owner: req.user._id,
             members: [req.user._id]
 
@@ -31,9 +57,26 @@ export const createBoard = async (req, res) => {
         });
 
     } catch (error) {
+        if (error.code === 121) {
+            console.error(
+                "MongoDB rejected board document:",
+                JSON.stringify(error.errInfo?.details || {}, null, 2)
+            );
 
+            return res.status(400).json({
+                message: "MongoDB rejected the board document. Check the backend log for the collection validation details."
+            });
+        }
+
+        if (error instanceof mongoose.Error.ValidationError) {
+            return res.status(400).json({
+                message: error.message
+            });
+        }
+
+        console.error("Create board error:", error);
         return res.status(500).json({
-            message: error.message
+            message: "Server error while creating board"
         });
 
     }
@@ -117,7 +160,8 @@ export const getBoardById = async (req, res) => {
             message: "Board retrieved successfully",
             board: {
                 ...board.toObject(),
-                isStarred
+                isStarred,
+                isOwner
             }
         });
 
@@ -199,13 +243,22 @@ export const updateBoard = async (req, res) => {
         }
         // Update background if provided
         if (background !== undefined) {
-            if (typeof background !== "string" || !background.trim()) {
+            if (
+                !background ||
+                typeof background !== "object" ||
+                Array.isArray(background) ||
+                (background.color !== undefined && typeof background.color !== "string") ||
+                (background.imageUrl !== undefined && typeof background.imageUrl !== "string")
+            ) {
                 return res.status(400).json({
-                    message: "Background must be a valid string"
+                    message: "Background must contain a color and/or image URL as strings"
                 });
             }
 
-            board.background = background;
+            board.background = {
+                color: background.color ?? board.background?.color,
+                imageUrl: background.imageUrl ?? board.background?.imageUrl
+            };
         }
 
         await board.save();

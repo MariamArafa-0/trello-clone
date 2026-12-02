@@ -1,12 +1,9 @@
-
-* {
+﻿#root {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
-    background-color: #f6f7fb;
-    color: #292d45;
+    display: block;
+    background-color: #fafbfc;
 }
