@@ -359,7 +359,7 @@ body {
   display: block;
 }
 
-/* Smooth float-up + slight pop on hover */
+
 .social-icon-btn:hover {
   transform: translateY(-4px) scale(1.12);
   filter: drop-shadow(0 4px 8px rgba(12, 102, 228, 0.22));
@@ -367,4 +367,36 @@ body {
 
 .social-icon-btn:active {
   transform: translateY(-1px) scale(0.98);
+}
+
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.password-wrapper input {
+  margin-bottom: 0;
+  padding-right: 42px; 
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #6b778c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.15s ease;
+}
+
+.toggle-password-btn:hover {
+  color: #0c66e4;
 }
