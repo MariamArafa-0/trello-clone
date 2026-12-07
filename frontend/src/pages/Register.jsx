@@ -1,6 +1,8 @@
 import {useState} from 'react';
 import {useNavigate,Link} from 'react-router-dom';
 import {registerUser} from '../services/authService';
+import googleIcon from "../assets/Google.png";
+import githubIcon from "../assets/Github.png";
 
 const Register=()=>{
     const navigate = useNavigate();
@@ -85,6 +87,28 @@ const Register=()=>{
                     <button type="submit" disabled={loading}>
                         {loading ? "Creating Account..." : "Create Account"}
                     </button>
+                    <div className="social-divider">
+                    <span>or sign up with</span>
+                </div>
+                <div className="social-icons-row">
+                    <button
+                        type="button"
+                        className="social-icon-btn"
+                        onClick={() => setError("Google login coming soon")}
+                        title="Continue with Google"
+                    >
+                        <img src={googleIcon} alt="Google" />
+                    </button>
+
+                    <button
+                        type="button"
+                        className="social-icon-btn"
+                        onClick={() => setError("GitHub login coming soon")}
+                        title="Continue with GitHub"
+                    >
+                        <img src={githubIcon} alt="GitHub" />
+                    </button>
+                </div>
                 </form> 
                 <p >Already have an account? <Link to="/login">Log in</Link></p>
             </div>

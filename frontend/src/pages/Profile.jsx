@@ -6,7 +6,7 @@ import ProfileTrello from "../assets/ProfileTrello.png";
 
 const Profile =()=>{
     const navigate = useNavigate();
-    const {user,token,login}=useAuth();
+    const {user,token,login,logout}=useAuth();
 
     const [formData,setFormData]=useState({
         fullName: "",
@@ -202,12 +202,11 @@ const Profile =()=>{
                     {success && <p className="success-message">{success}</p>}
 
                     <button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Changes"}</button>
-
+                    <button type="button" className="logout-button"onClick={() => { logout();navigate("/login");}}>Log out</button>
+   
                 </form>
                 </div>
-              
-         
-            
+     
         </div>        
     );
 };
