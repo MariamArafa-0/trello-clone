@@ -121,6 +121,7 @@ export const getMyBoards = async (req, res) => {
     }
 };
 // Get a specific board by ID
+
 export const getBoardById = async (req, res) => {
     try {
         const boardId = req.params.id;
@@ -140,6 +141,7 @@ export const getBoardById = async (req, res) => {
             });
         }
 
+        // Check permissions BEFORE populating owner and members.
         const isOwner = board.owner.toString() === userId.toString();
 
         const isMember = board.members.some(
@@ -151,6 +153,18 @@ export const getBoardById = async (req, res) => {
                 message: "You are not allowed to access this board"
             });
         }
+
+        // Retrieve the actual user details for the owner and members.
+        await board.populate([
+            {
+                path: "owner",
+                select: "fullName username email avatarUrl"
+            },
+            {
+                path: "members",
+                select: "fullName username email avatarUrl"
+            }
+        ]);
 
         const isStarred = (req.user.starredBoards || []).some(
             id => id.toString() === board._id.toString()
@@ -173,6 +187,7 @@ export const getBoardById = async (req, res) => {
         });
     }
 };
+
 // Update board information
 export const updateBoard = async (req, res) => {
     try {
