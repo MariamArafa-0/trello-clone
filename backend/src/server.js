@@ -5,6 +5,7 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import boardRoutes from "./routes/boardRoutes.js";
+import collaborationRoutes from "./routes/collaborationRoutes.js";
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ app.use(express.json({ limit: "1mb" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/boards", boardRoutes);
+app.use("/api", collaborationRoutes);
 
 app.get("/", (req, res) => {
     res.send("API is running");
