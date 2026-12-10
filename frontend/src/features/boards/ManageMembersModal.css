@@ -1,0 +1,395 @@
+
+/* =========================
+   Modal Overlay
+========================= */
+
+.members-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    z-index: 1000;
+}
+
+
+/* =========================
+   Main Modal
+========================= */
+
+.members-modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+    color: #172b4d;
+
+    border-radius: 14px;
+    padding: 24px;
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+
+/* =========================
+   Modal Header
+========================= */
+
+.members-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.members-modal-header h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.members-modal-header p {
+    margin: 0;
+    color: #6b778c;
+    font-size: 14px;
+}
+
+.members-close-button {
+    border: none;
+    background: transparent;
+
+    font-size: 28px;
+    line-height: 1;
+
+    color: #6b778c;
+    cursor: pointer;
+}
+
+.members-close-button:hover {
+    color: #172b4d;
+}
+
+
+/* =========================
+   Current Members Section
+========================= */
+
+.members-list-section,
+.add-member-section {
+    margin-bottom: 24px;
+}
+
+.members-list-section h3,
+.add-member-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    margin: 0 0 14px;
+}
+
+.members-list-section h3 span {
+    background: #e9edf5;
+    color: #44546f;
+
+    padding: 2px 8px;
+    border-radius: 12px;
+
+    font-size: 12px;
+}
+
+
+/* =========================
+   Member Items
+========================= */
+
+.member-item,
+.search-result-item {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+    padding: 12px 0;
+
+    border-bottom: 1px solid #e9edf2;
+}
+
+
+/* =========================
+   Member Avatar
+========================= */
+
+.member-avatar {
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #dfe7f5;
+    color: #2456a6;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-weight: 600;
+    font-size: 15px;
+
+    overflow: hidden;
+}
+
+.member-avatar img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+
+/* =========================
+   Member Information
+========================= */
+
+.member-info {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.member-info strong {
+    font-size: 14px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.member-info span {
+    font-size: 12px;
+    color: #6b778c;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   Owner Badge
+========================= */
+
+.owner-badge {
+    background: #e5edff;
+    color: #2456a6;
+
+    padding: 5px 10px;
+    border-radius: 12px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================
+   Add and Remove Buttons
+========================= */
+
+.remove-member-button,
+.add-member-button {
+    border: 1px solid #dfe3eb;
+    border-radius: 7px;
+
+    padding: 7px 12px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    flex-shrink: 0;
+}
+
+
+/* Remove Button */
+
+.remove-member-button {
+    background: #ffffff;
+    color: #44546f;
+}
+
+.remove-member-button:hover {
+    background: #f1f3f7;
+}
+
+
+/* Add Button */
+
+.add-member-button {
+    background: #2456a6;
+    color: #ffffff;
+
+    border-color: #2456a6;
+}
+
+.add-member-button:hover {
+    background: #17458d;
+}
+
+
+/* Disabled Buttons */
+
+.remove-member-button:disabled,
+.add-member-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   Search Input
+========================= */
+
+.member-search-input {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 11px 12px;
+
+    border: 1px solid #c8d0dc;
+    border-radius: 8px;
+
+    font-size: 14px;
+    outline: none;
+}
+
+.member-search-input:focus {
+    border-color: #2456a6;
+
+    box-shadow: 0 0 0 2px rgba(36, 86, 166, 0.12);
+}
+
+
+/* =========================
+   Search Results
+========================= */
+
+.search-results {
+    margin-top: 8px;
+}
+
+
+/* =========================
+   Status Messages
+========================= */
+
+.no-members-message,
+.search-status,
+.search-hint {
+    color: #6b778c;
+    font-size: 13px;
+
+    padding: 10px 0;
+}
+
+
+/* =========================
+   Error Message
+========================= */
+
+.members-error,
+.members-success {
+    padding: 10px 12px;
+
+    border-radius: 7px;
+
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.members-error {
+    background: #fff0f0;
+    color: #b42318;
+}
+
+
+/* =========================
+   Success Message
+========================= */
+
+.members-success {
+    background: #eaf7ef;
+    color: #237a45;
+}
+
+
+/* =========================
+   Modal Footer
+========================= */
+
+.members-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+
+    border-top: 1px solid #e9edf2;
+
+    padding-top: 16px;
+}
+
+.members-modal-footer button {
+    background: #2456a6;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 7px;
+
+    padding: 10px 20px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.members-modal-footer button:hover {
+    background: #17458d;
+}
+
+
+/* =========================
+   Responsive Design
+========================= */
+
+@media (max-width: 480px) {
+
+    .members-modal {
+        padding: 18px;
+    }
+
+    .member-item,
+    .search-result-item {
+        gap: 8px;
+    }
+
+    .remove-member-button,
+    .add-member-button {
+        padding: 7px 9px;
+    }
+
+}

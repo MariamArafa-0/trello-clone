@@ -1,0 +1,96 @@
+
+.edit-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.edit-modal {
+    width: 90%;
+    max-width: 450px;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    color: #172b4d;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.edit-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.edit-modal-header h2 {
+    margin: 0;
+}
+
+.edit-close-button {
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #555;
+}
+
+.edit-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.edit-modal label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.edit-modal input:not([type="color"]),
+.edit-modal textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #dfe1e6;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.edit-modal input[type="color"] {
+    width: 65px;
+    height: 40px;
+    border: none;
+    cursor: pointer;
+}
+
+.edit-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.edit-modal-actions button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cancel-button {
+    background: #e4e6eb;
+    color: #172b4d;
+}
+
+.save-button {
+    background: #0c66e4;
+    color: white;
+}
+
+.save-button:hover {
+    background: #0055cc;
+}
+

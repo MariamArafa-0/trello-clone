@@ -1,0 +1,305 @@
+
+.board-page {
+    min-height: 100vh;
+    padding: 24px;
+    color: white;
+}
+
+.board-page-header {
+    position: relative;
+    padding-right: 300px;
+}
+
+.board-page-header h1 {
+    font-size: 32px;
+    margin: 20px 0 8px;
+}
+
+.board-page-header p {
+    font-size: 16px;
+}
+
+.back-button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.25);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.back-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.back-button:hover {
+    background-color: rgba(255, 255, 255, 0.36);
+    transform: translateY(-1px);
+}
+
+.back-button:focus-visible,
+.board-header-actions button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+}
+
+.board-content {
+    min-height: 400px;
+    padding: 24px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.board-error {
+    padding: 30px;
+}
+.board-header-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.board-header-actions button {
+    display: inline-flex;
+    min-width: 128px;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(9, 30, 66, 0.18);
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.board-header-actions .board-star-button {
+    position: static;
+    z-index: auto;
+    min-width: 46px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 14px;
+    line-height: normal;
+}
+
+.board-header-actions .board-star-button.starred {
+    color: white;
+}
+
+.board-header-actions .board-star-icon {
+    font-size: 23px;
+    line-height: 1;
+}
+
+.board-header-actions .board-star-button.starred .board-star-icon {
+    color: #ffd700;
+}
+
+.board-header-actions button svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+.board-header-actions button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(9, 30, 66, 0.23);
+}
+
+.board-header-actions button:active {
+    transform: translateY(0);
+}
+
+.edit-board-button {
+    background: white;
+    color: var(--board-background, #0c66e4);
+}
+
+.edit-board-button:hover {
+    background: var(--board-background, #0c66e4);
+    color: white;
+}
+
+.manage-members-button {
+    background: rgba(255, 255, 255, 0.94);
+    color: #172b4d;
+}
+
+.manage-members-button:hover {
+    background: #e9edf5;
+}
+
+.delete-board-button {
+    background: #fff5f4;
+    color: #b42318;
+}
+
+.delete-board-button:hover {
+    background: #b42318;
+    color: white;
+}
+
+.delete-confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(9, 30, 66, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.delete-confirmation-dialog {
+    width: min(100%, 440px);
+    padding: 28px;
+    border-radius: 16px;
+    background: white;
+    color: #172b4d;
+    box-shadow: 0 20px 60px rgba(9, 30, 66, 0.3);
+}
+
+.delete-confirmation-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #c9372c;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.delete-confirmation-dialog h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+}
+
+.delete-confirmation-dialog > p {
+    margin: 0;
+    color: #44546f;
+    line-height: 1.55;
+}
+
+.delete-confirmation-dialog strong {
+    color: #172b4d;
+    overflow-wrap: anywhere;
+}
+
+.delete-confirmation-error {
+    margin-top: 14px !important;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b42318 !important;
+    font-size: 14px;
+}
+
+.delete-confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+}
+
+.delete-confirmation-actions button {
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.delete-cancel-button {
+    background: #f1f2f4;
+    color: #172b4d;
+}
+
+.delete-cancel-button:hover:not(:disabled) {
+    background: #dfe1e6;
+}
+
+.delete-confirm-button {
+    background: #b42318;
+    color: white;
+}
+
+.delete-confirm-button:hover:not(:disabled) {
+    background: #912018;
+    box-shadow: 0 3px 8px rgba(145, 32, 24, 0.25);
+}
+/**/
+.delete-confirmation-actions button:focus-visible {
+    outline: 3px solid #85b8ff;
+    outline-offset: 2px;
+}
+
+.delete-confirmation-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+@media (max-width: 760px) {
+    .board-page-header {
+        padding-right: 0;
+    }
+
+    .board-header-actions {
+        position: static;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 520px) {
+    .board-header-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .board-header-actions button {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .delete-confirmation-dialog {
+        padding: 22px;
+    }
+
+    .delete-confirmation-actions {
+        flex-direction: column-reverse;
+    }
+
+    .delete-confirmation-actions button {
+        width: 100%;
+    }
+}
