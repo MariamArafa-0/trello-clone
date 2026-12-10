@@ -12,6 +12,11 @@ export const registerUser=async (req,res)=>{
         if (typeof fullName !== "string" ||typeof email !== "string" ||typeof password !== "string" ||(username !== undefined && typeof username !== "string")){
             return res.status(400).json({ message: "Invalid input" });
         }
+        if (password.length < 6 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+            return res.status(400).json({ message: "Password must be at least 6 characters and include a letter and a number"});
+     
+        }
+
 
         const normalizedEmail=email.trim().toLowerCase(); 
         const normalizedUsername=username?.trim();

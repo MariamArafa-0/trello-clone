@@ -20,13 +20,35 @@
 }
 
 .back-button {
-    padding: 10px 16px;
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 15px;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     background-color: rgba(255, 255, 255, 0.25);
     color: white;
     font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.back-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.back-button:hover {
+    background-color: rgba(255, 255, 255, 0.36);
+    transform: translateY(-1px);
+}
+
+.back-button:focus-visible,
+.board-header-actions button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
 }
 
 .board-content {
@@ -39,43 +61,6 @@
 .board-error {
     padding: 30px;
 }
-
-
-.edit-board-button {
-    padding: 12px 24px;
-    border: 2px solid white;
-    border-radius: 10px;
-
-    background: white;
-    color: var(--board-background, #0c66e4);
-
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-
-    cursor: pointer;
-
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: all 0.25s ease;
-}
-
-.edit-board-button:hover {
-    background: var(--board-background, #0c66e4);
-    color: white;
-    border-color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.25);
-}
-
-.edit-board-button:active {
-    transform: translateY(0);
-}
-
-.edit-board-button:focus-visible {
-    outline: 3px solid white;
-    outline-offset: 3px;
-}
-
 .board-header-actions {
     position: absolute;
     top: 0;
@@ -86,38 +71,93 @@
     gap: 12px;
 }
 
-.delete-board-button {
-    padding: 12px 20px;
-    border: 2px solid rgba(255, 255, 255, 0.9);
+.board-header-actions button {
+    display: inline-flex;
+    min-width: 128px;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
     border-radius: 10px;
-
-    background: rgba(255, 255, 255, 0.96);
-    color: #b42318;
-
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
-
+    white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-
     box-shadow: 0 4px 12px rgba(9, 30, 66, 0.18);
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.board-header-actions .board-star-button {
+    position: static;
+    z-index: auto;
+    min-width: 46px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 14px;
+    line-height: normal;
+}
+
+.board-header-actions .board-star-button.starred {
+    color: white;
+}
+
+.board-header-actions .board-star-icon {
+    font-size: 23px;
+    line-height: 1;
+}
+
+.board-header-actions .board-star-button.starred .board-star-icon {
+    color: #ffd700;
+}
+
+.board-header-actions button svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+.board-header-actions button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(9, 30, 66, 0.23);
+}
+
+.board-header-actions button:active {
+    transform: translateY(0);
+}
+
+.edit-board-button {
+    background: white;
+    color: var(--board-background, #0c66e4);
+}
+
+.edit-board-button:hover {
+    background: var(--board-background, #0c66e4);
+    color: white;
+}
+
+.manage-members-button {
+    background: rgba(255, 255, 255, 0.94);
+    color: #172b4d;
+}
+
+.manage-members-button:hover {
+    background: #e9edf5;
+}
+
+.delete-board-button {
+    background: #fff5f4;
+    color: #b42318;
 }
 
 .delete-board-button:hover {
     background: #b42318;
-    border-color: #b42318;
     color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 7px 18px rgba(9, 30, 66, 0.28);
-}
-
-.delete-board-button:active {
-    transform: translateY(0);
-}
-
-.delete-board-button:focus-visible {
-    outline: 3px solid white;
-    outline-offset: 3px;
 }
 
 .delete-confirmation-overlay {
@@ -235,6 +275,18 @@
         position: static;
         margin-top: 18px;
         flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 520px) {
+    .board-header-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .board-header-actions button {
+        min-width: 0;
+        width: 100%;
     }
 }
 
