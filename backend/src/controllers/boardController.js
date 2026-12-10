@@ -120,6 +120,7 @@ export const getMyBoards = async (req, res) => {
         });
     }
 };
+
 // Get a specific board by ID
 
 export const getBoardById = async (req, res) => {

@@ -45,3 +45,9 @@ export const removeBoardMember = async (boardId, memberId) => {
         method: "DELETE"
     });
 };
+// Toggle the star status of a board
+export const toggleStarBoard = async (boardId) => {
+    return apiRequest(`/boards/${boardId}/star`, {
+        method: "PATCH"
+    });
+};

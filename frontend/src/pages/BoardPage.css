@@ -89,6 +89,33 @@
     transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
+.board-header-actions .board-star-button {
+    position: static;
+    z-index: auto;
+    min-width: 46px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    font-size: 14px;
+    line-height: normal;
+}
+
+.board-header-actions .board-star-button.starred {
+    color: white;
+}
+
+.board-header-actions .board-star-icon {
+    font-size: 23px;
+    line-height: 1;
+}
+
+.board-header-actions .board-star-button.starred .board-star-icon {
+    color: #ffd700;
+}
+
 .board-header-actions button svg {
     width: 18px;
     height: 18px;

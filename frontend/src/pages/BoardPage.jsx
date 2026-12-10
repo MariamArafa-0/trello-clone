@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiRequest from "../services/api.js";
-import { updateBoard,deleteBoard } from "../services/boardService.js";
+import { updateBoard,deleteBoard,toggleStarBoard } from "../services/boardService.js";
 import EditBoardModal from "../features/boards/EditBoardModal.jsx";
 import ManageMembersModal from "../features/boards/ManageMembersModal.jsx";
 import "./BoardPage.css";
@@ -20,15 +20,19 @@ function BoardPage() {
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState("");
 
+    const [isStarred, setIsStarred] = useState(false);
+    const [isUpdatingStar, setIsUpdatingStar] = useState(false);
+
     useEffect(() => {
         const fetchBoard = async () => {
             try {
                 setLoading(true);
                 setError("");
-
                 const data = await apiRequest(`/boards/${id}`);
+                const fetchedBoard = data.board || data;
+                setBoard(fetchedBoard);
+                setIsStarred(fetchedBoard.isStarred ?? false);
 
-                setBoard(data.board || data);
             } catch (err) {
                 setError(err.message || "Failed to load board");
             } finally {
@@ -119,6 +123,29 @@ function BoardPage() {
             members: updatedMembers
         }));
     };
+// Toggle the star status of the board
+    const handleToggleStar = async () => {
+        if (isUpdatingStar) return;
+
+        setIsUpdatingStar(true);
+
+        try {
+            const data = await toggleStarBoard(id);
+
+            setIsStarred(data.isStarred);
+
+            setBoard((prevBoard) => ({
+                ...prevBoard,
+                isStarred: data.isStarred
+            }));
+
+        } catch (err) {
+            console.error("Error toggling star:", err);
+            setError(err.message || "Failed to update star status");
+        } finally {
+            setIsUpdatingStar(false);
+        }
+    };
 
     if (loading) {
         return <p>Loading board...</p>;
@@ -173,6 +200,20 @@ function BoardPage() {
 
                 <div className="board-header-actions">
                     {/* All board members can edit */}
+                    <button
+                        type="button"
+                        className={`board-star-button ${isStarred ? "starred" : ""}`}
+                        onClick={handleToggleStar}
+                        disabled={isUpdatingStar}
+                        aria-pressed={isStarred}
+                        aria-label={isStarred ? "Unstar board" : "Star board"}
+                        title={isStarred ? "Unstar board" : "Star board"}
+                    >
+                        <span className="board-star-icon" aria-hidden="true">
+                            {isStarred ? "★" : "☆"}
+                        </span>
+                    </button>
+
                     <button
                         className="edit-board-button"
                         onClick={openEditModal}
