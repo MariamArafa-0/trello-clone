@@ -18,7 +18,9 @@
 .create-board-modal {
     width: 100%;
     max-width: 480px;
+    max-height: calc(100vh - 40px);
     padding: 30px;
+    overflow-y: auto;
     background: white;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
@@ -100,14 +102,16 @@
 
 /* Color selection */
 .color-options {
-    display: flex;
-    gap: 13px;
-    flex-wrap: wrap;
+    display: grid;
+    max-width: 264px;
+    grid-template-columns: repeat(6, 32px);
+    gap: 12px;
 }
 
 .color-option {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
+    justify-self: center;
     border: 3px solid white;
     border-radius: 50%;
     cursor: pointer;
@@ -115,12 +119,48 @@
     transition: transform 0.2s;
 }
 
-.color-option:hover {
+.color-option:hover,
+.color-option:focus-visible {
     transform: scale(1.15);
 }
 
 .color-option.selected {
     box-shadow: 0 0 0 3px #17365d;
+}
+
+.color-option:focus-visible {
+    outline: 2px solid #0c66e4;
+    outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+    .color-options {
+        max-width: 164px;
+        grid-template-columns: repeat(4, 32px);
+    }
+}
+
+.custom-color-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.custom-color-control label {
+    color: #536780;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.custom-color-control input {
+    width: 42px;
+    height: 34px;
+    padding: 2px;
+    border: 1px solid #d6deea;
+    border-radius: 7px;
+    background: white;
+    cursor: pointer;
 }
 
 /* Preview */

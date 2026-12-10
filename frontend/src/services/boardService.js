@@ -29,3 +29,19 @@ export const deleteBoard = async (boardId) => {
         method: "DELETE"
     });
 };
+
+
+// Add a user to a board
+export const addBoardMember = async (boardId, memberId) => {
+    return await apiRequest(`/boards/${boardId}/members`, {
+        method: "POST",
+        body: JSON.stringify({ memberId })
+    });
+};
+
+// Remove a user from a board
+export const removeBoardMember = async (boardId, memberId) => {
+    return await apiRequest(`/boards/${boardId}/members/${memberId}`, {
+        method: "DELETE"
+    });
+};

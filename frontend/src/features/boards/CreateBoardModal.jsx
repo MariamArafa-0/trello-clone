@@ -1,6 +1,29 @@
-
+﻿
 import { useState } from "react";
 import "./CreateBoardModal.css";
+
+const BACKGROUND_COLORS = [
+    "#dc2626", "#ea580c", "#ca8a04", "#65a30d",
+    "#16a34a", "#0d9488", "#0891b2", "#0c66e4",
+    "#4f46e5", "#7e22ce", "#c026d3", "#db2777"
+];
+
+function getPreviewTextColor(hexColor) {
+    const channels = [0, 2, 4].map((index) =>
+        parseInt(hexColor.slice(index + 1, index + 3), 16) / 255
+    );
+    const luminance = channels
+        .map((channel) =>
+            channel <= 0.04045
+                ? channel / 12.92
+                : ((channel + 0.055) / 1.055) ** 2.4
+        )
+        .reduce((total, channel, index) =>
+            total + channel * [0.2126, 0.7152, 0.0722][index], 0
+        );
+
+    return luminance > 0.179 ? "#172b4d" : "#ffffff";
+}
 
 function CreateBoardModal(props) {
 
@@ -68,8 +91,7 @@ function CreateBoardModal(props) {
                     </button>
 
                 </div>
-// when the user clicks the Create Board submit button, React calls handleSubmit.
-//The browser passes the event object to that function.
+
                 <form onSubmit={handleSubmit}>
 
                     <div className="form-group">
@@ -103,54 +125,38 @@ function CreateBoardModal(props) {
                         <label>Choose a background</label>
 
                         <div className="color-options">
+                            {BACKGROUND_COLORS.map((color) => (
+                                <button
+                                    key={color}
+                                    type="button"
+                                    className={background === color ? "color-option selected" : "color-option"}
+                                    style={{ backgroundColor: color }}
+                                    onClick={() => setBackground(color)}
+                                    aria-label={`Set board background to ${color}`}
+                                    title={color}
+                                />
+                            ))}
+                        </div>
 
-                            <button
-                                type="button"
-                                className={background === "#0c66e4" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#0c66e4" }}
-                                onClick={() => setBackground("#0c66e4")}
-                                aria-label="Primary blue background"
+                        <div className="custom-color-control">
+                            <label htmlFor="create-board-custom-color">Choose any color</label>
+                            <input
+                                id="create-board-custom-color"
+                                type="color"
+                                value={background}
+                                onChange={(event) => setBackground(event.target.value)}
+                                aria-label="Choose any background color"
                             />
-
-                            <button
-                                type="button"
-                                className={background === "#249ab8" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#249ab8" }}
-                                onClick={() => setBackground("#249ab8")}
-                                aria-label="Blue background"
-                            />
-
-                            <button
-                                type="button"
-                                className={background === "#3b82f6" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#3b82f6" }}
-                                onClick={() => setBackground("#3b82f6")}
-                                aria-label="Sky blue background"
-                            />
-
-                            <button
-                                type="button"
-                                className={background === "#5575d9" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#5575d9" }}
-                                onClick={() => setBackground("#5575d9")}
-                                aria-label="Periwinkle blue background"
-                            />
-
-                            <button
-                                type="button"
-                                className={background === "#174ea6" ? "color-option selected" : "color-option"}
-                                style={{ backgroundColor: "#174ea6" }}
-                                onClick={() => setBackground("#174ea6")}
-                                aria-label="Navy blue background"
-                            />
-
                         </div>
 
                     </div>
 
                     <div
                         className="board-preview"
-                        style={{ backgroundColor: background }}
+                        style={{
+                            backgroundColor: background,
+                            color: getPreviewTextColor(background)
+                        }}
                     >
                         <span>Board Preview</span>
                         <strong>{title || "Your Board Title"}</strong>
