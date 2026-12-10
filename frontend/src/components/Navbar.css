@@ -1,4 +1,3 @@
-
 .navbar {
     display: flex;
     align-items: center;
@@ -155,6 +154,13 @@
         margin-left: auto;
         gap: 10px;
     }
+
+    .board-search {
+    order: 2;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    }
 }
 
 @media (max-width: 450px) {
@@ -183,4 +189,12 @@
     .navbar-logout {
         padding: 8px 11px;
     }
+}
+
+/* Board Search Placement */
+.board-search {
+    flex: 1;
+    max-width: 640px;
+    min-width: 180px;
+    margin: 0 auto;
 }
