@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import MainLayout from "./components/MainLayout.jsx";
 import BoardPage from "./pages/BoardPage.jsx";
 import "./App.css";
+import CardModalDemo from "./pages/CardModalDemo.jsx";
 
 function App() {
     return (
@@ -21,6 +22,7 @@ function App() {
                         <Route path="/board" element={<Dashboard />} />
                         <Route path="/board/:id" element={<BoardPage />} />
                         <Route path="/profile" element={<Profile />} />
+                        <Route path="/dev/card/:boardId/:cardId" element={<CardModalDemo />} />
                     </Route>
                 </Route>
 

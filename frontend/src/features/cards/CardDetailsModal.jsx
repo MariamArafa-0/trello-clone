@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from "react";
+import { getCardDetails } from "../../services/cardService.js";
+import { useAuth } from "../../context/AuthContext.jsx";
+import CardMembers from "./CardMembers.jsx";
+import CardLabels from "./CardLabels.jsx";
+import CardDueDate from "./CardDueDate.jsx";
+import CardChecklists from "./CardChecklists.jsx";
+import CardComments from "./CardComments.jsx";
+import "./CardDetailsModal.css";
+
+/**
+ * Card details modal (Member 5).
+ *
+ * Props:
+ *  - cardId        id of the card to show
+ *  - boardId       id of the card's board
+ *  - boardMembers  board.members (populated users) used by the assign picker
+ *  - onClose(card) called when the modal closes, with the latest card data
+ *                  so the board can refresh the small card
+ */
+function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose }) {
+    const { user } = useAuth();
+    const currentUserId = user?.id || user?._id;
+
+    const [card, setCard] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const cardRef = useRef(null);
+    useEffect(() => {
+        cardRef.current = card;
+    }, [card]);
+
+    useEffect(() => {
+        let ignore = false;
+
+        const load = async () => {
+            try {
+                setLoading(true);
+                setError("");
+                const data = await getCardDetails(cardId);
+                if (!ignore) setCard(data.card);
+            } catch (err) {
+                if (!ignore) setError(err.message);
+            } finally {
+                if (!ignore) setLoading(false);
+            }
+        };
+
+        load();
+        return () => {
+            ignore = true;
+        };
+    }, [cardId]);
+
+    const close = () => onClose?.(cardRef.current);
+
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape") onClose?.(cardRef.current);
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [onClose]);
+
+    // Children call this with a patch object, or a function (card) => patch
+    const updateCard = (patch) =>
+        setCard((prev) => ({ ...prev, ...(typeof patch === "function" ? patch(prev) : patch) }));
+
+    return (
+        <div
+            className="cd-overlay"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget) close();
+            }}
+        >
+            <div className="cd-modal" role="dialog" aria-modal="true" aria-label="Card details">
+                <button type="button" className="cd-close" onClick={close} aria-label="Close card">
+                    ✕
+                </button>
+
+                {loading && <p className="cd-muted">Loading card...</p>}
+                {error && <p className="cd-error" role="alert">{error}</p>}
+
+                {card && (
+                    <>
+                        <header className="cd-header">
+                            <h2>{card.title}</h2>
+                            {card.description && <p className="cd-description">{card.description}</p>}
+                        </header>
+
+                        <CardMembers
+                            cardId={card._id}
+                            assignees={card.assignees || []}
+                            boardMembers={boardMembers}
+                            onChange={(assignees) => updateCard({ assignees })}
+                        />
+
+                        <CardLabels
+                            cardId={card._id}
+                            boardId={boardId}
+                            labels={card.labels || []}
+                            onChange={(labels) => updateCard({ labels })}
+                        />
+
+                        <CardDueDate
+                            cardId={card._id}
+                            dueDate={card.dueDate}
+                            isComplete={card.isComplete}
+                            onChange={(patch) => updateCard(patch)}
+                        />
+
+                        <CardChecklists
+                            cardId={card._id}
+                            checklists={card.checklists || []}
+                            onChange={(change) =>
+                                updateCard((prev) => ({ checklists: change(prev.checklists || []) }))
+                            }
+                        />
+
+                        <CardComments cardId={card._id} currentUserId={currentUserId} />
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default CardDetailsModal;
