@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiRequest from "../services/api.js";
-import { updateBoard,deleteBoard } from "../services/boardService.js";
+import { updateBoard,deleteBoard,toggleStarBoard } from "../services/boardService.js";
 import EditBoardModal from "../features/boards/EditBoardModal.jsx";
 import BoardLists from "../features/boards/BoardLists.jsx";
+import ManageMembersModal from "../features/boards/ManageMembersModal.jsx";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -16,18 +17,23 @@ function BoardPage() {
     const [error, setError] = useState("");
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState("");
+
+    const [isStarred, setIsStarred] = useState(false);
+    const [isUpdatingStar, setIsUpdatingStar] = useState(false);
 
     useEffect(() => {
         const fetchBoard = async () => {
             try {
                 setLoading(true);
                 setError("");
-
                 const data = await apiRequest(`/boards/${id}`);
+                const fetchedBoard = data.board || data;
+                setBoard(fetchedBoard);
+                setIsStarred(fetchedBoard.isStarred ?? false);
 
-                setBoard(data.board || data);
             } catch (err) {
                 setError(err.message || "Failed to load board");
             } finally {
@@ -37,12 +43,22 @@ function BoardPage() {
 
         fetchBoard();
     }, [id]);
+
     const openEditModal = () => {
-    setIsEditModalOpen(true);
+        setIsEditModalOpen(true);
     };
     const closeEditModal = () => {
-    setIsEditModalOpen(false);
+        setIsEditModalOpen(false);
     };
+
+    const openMembersModal = () => {
+        setIsMembersModalOpen(true);
+    };
+
+    const closeMembersModal = () => {
+        setIsMembersModalOpen(false);
+    };
+
     const closeDeleteModal = () => {
         if (isDeleting) {
             return;
@@ -83,6 +99,7 @@ function BoardPage() {
             setError(err.message || "Failed to update board");
         }
     };
+
     const handleDeleteBoard = async () => {
         if (isDeleting) {
             return;
@@ -98,6 +115,36 @@ function BoardPage() {
             setDeleteError(err.message || "Failed to delete board");
         } finally {
             setIsDeleting(false);
+        }
+    };
+
+    const handleMembersChange = (updatedMembers) => {
+        setBoard((prevBoard) => ({
+            ...prevBoard,
+            members: updatedMembers
+        }));
+    };
+// Toggle the star status of the board
+    const handleToggleStar = async () => {
+        if (isUpdatingStar) return;
+
+        setIsUpdatingStar(true);
+
+        try {
+            const data = await toggleStarBoard(id);
+
+            setIsStarred(data.isStarred);
+
+            setBoard((prevBoard) => ({
+                ...prevBoard,
+                isStarred: data.isStarred
+            }));
+
+        } catch (err) {
+            console.error("Error toggling star:", err);
+            setError(err.message || "Failed to update star status");
+        } finally {
+            setIsUpdatingStar(false);
         }
     };
 
@@ -133,7 +180,17 @@ function BoardPage() {
                     className="back-button"
                     onClick={() => navigate("/board")}
                 >
-                    ← Back to Boards
+                    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                        <path
+                            d="M12.5 4.5 7 10l5.5 5.5M7.5 10h10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="1.8"
+                        />
+                    </svg>
+                    <span>Back to Boards</span>
                 </button>
 
                 <h1>{board.title}</h1>
@@ -145,10 +202,52 @@ function BoardPage() {
                 <div className="board-header-actions">
                     {/* All board members can edit */}
                     <button
+                        type="button"
+                        className={`board-star-button ${isStarred ? "starred" : ""}`}
+                        onClick={handleToggleStar}
+                        disabled={isUpdatingStar}
+                        aria-pressed={isStarred}
+                        aria-label={isStarred ? "Unstar board" : "Star board"}
+                        title={isStarred ? "Unstar board" : "Star board"}
+                    >
+                        <span className="board-star-icon" aria-hidden="true">
+                            {isStarred ? "★" : "☆"}
+                        </span>
+                    </button>
+
+                    <button
                         className="edit-board-button"
                         onClick={openEditModal}
                     >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path
+                                d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="1.8"
+                            />
+                        </svg>
                         Edit Board
+                    </button>
+
+                    {/* All board members can view members */}
+                    <button
+                        className="manage-members-button"
+                        onClick={openMembersModal}
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path
+                                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="1.8"
+                            />
+                        </svg>
+                        Members
                     </button>
 
                     {/* Only the owner can delete */}
@@ -160,6 +259,16 @@ function BoardPage() {
                                 setIsDeleteModalOpen(true);
                             }}
                         >
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path
+                                    d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="1.8"
+                                />
+                            </svg>
                             Delete Board
                         </button>
                     )}
@@ -176,6 +285,12 @@ function BoardPage() {
                 onClose={closeEditModal}
                 board={board}
                 onSave={handleUpdateBoard}
+            />
+            <ManageMembersModal
+                isOpen={isMembersModalOpen}
+                onClose={closeMembersModal}
+                board={board}
+                onMembersChange={handleMembersChange}
             />
             {isDeleteModalOpen && (
                 <div className="delete-confirmation-overlay">

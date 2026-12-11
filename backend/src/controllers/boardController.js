@@ -120,7 +120,9 @@ export const getMyBoards = async (req, res) => {
         });
     }
 };
+
 // Get a specific board by ID
+
 export const getBoardById = async (req, res) => {
     try {
         const boardId = req.params.id;
@@ -140,6 +142,7 @@ export const getBoardById = async (req, res) => {
             });
         }
 
+        // Check permissions BEFORE populating owner and members.
         const isOwner = board.owner.toString() === userId.toString();
 
         const isMember = board.members.some(
@@ -151,6 +154,18 @@ export const getBoardById = async (req, res) => {
                 message: "You are not allowed to access this board"
             });
         }
+
+        // Retrieve the actual user details for the owner and members.
+        await board.populate([
+            {
+                path: "owner",
+                select: "fullName username email avatarUrl"
+            },
+            {
+                path: "members",
+                select: "fullName username email avatarUrl"
+            }
+        ]);
 
         const isStarred = (req.user.starredBoards || []).some(
             id => id.toString() === board._id.toString()
@@ -173,6 +188,7 @@ export const getBoardById = async (req, res) => {
         });
     }
 };
+
 // Update board information
 export const updateBoard = async (req, res) => {
     try {
@@ -536,6 +552,61 @@ export const deleteBoard = async (req, res) => {
 
         return res.status(500).json({
             message: "Server error while deleting board"
+        });
+    }
+};
+
+//search boards by title for the logged-in user
+
+export const searchBoards = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const searchTerm = req.query.q?.trim();
+
+        // Validate the search query
+        if (!searchTerm) {
+            return res.status(200).json({
+                message: "No search term provided",
+                count: 0,
+                boards: []
+            });
+        }
+
+        // Escape special regex characters
+        const escapedSearchTerm = searchTerm.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        // Search only boards the user owns or is a member of
+        const boards = await Board.find({
+            $and: [
+                {
+                    $or: [
+                        { owner: userId },
+                        { members: userId }
+                    ]
+                },
+                {
+                    title: {
+                        $regex: escapedSearchTerm,
+                        $options: "i"
+                    }
+                }
+            ]
+        }).sort({ updatedAt: -1 });
+
+        return res.status(200).json({
+            message: "Boards retrieved successfully",
+            count: boards.length,
+            boards
+        });
+
+    } catch (error) {
+        console.error("Search boards error:", error);
+
+        return res.status(500).json({
+            message: "Server error while searching boards"
         });
     }
 };
