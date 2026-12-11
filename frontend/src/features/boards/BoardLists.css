@@ -1,0 +1,54 @@
+.board-lists {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 12px 2px;
+}
+
+.board-lists > article,
+.board-lists > form {
+    box-sizing: border-box;
+    flex: 0 0 260px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f1f2f4;
+    color: #172b4d;
+}
+
+.board-lists > article h3 {
+    margin: 0;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.board-lists > form {
+    display: grid;
+    gap: 8px;
+}
+
+.board-lists input,
+.board-lists button {
+    font: inherit;
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+.board-lists input {
+    min-width: 0;
+    border: 1px solid #8590a2;
+}
+
+.board-lists button {
+    justify-self: start;
+    border: 0;
+    background: #0c66e4;
+    color: white;
+    cursor: pointer;
+}
+
+.board-lists button:disabled {
+    background: #dcdfe4;
+    color: #44546f;
+    cursor: default;
+}
