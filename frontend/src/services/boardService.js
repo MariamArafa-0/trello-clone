@@ -51,3 +51,11 @@ export const toggleStarBoard = async (boardId) => {
         method: "PATCH"
     });
 };
+
+// Search for boards based on a query
+
+export const searchBoards = async (searchTerm) => {
+    const query = encodeURIComponent(searchTerm);
+
+    return apiRequest(`/boards/search?q=${query}`);
+};

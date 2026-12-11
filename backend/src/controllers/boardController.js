@@ -555,3 +555,58 @@ export const deleteBoard = async (req, res) => {
         });
     }
 };
+
+//search boards by title for the logged-in user
+
+export const searchBoards = async (req, res) => {
+    try {
+        const userId = req.user._id;
+        const searchTerm = req.query.q?.trim();
+
+        // Validate the search query
+        if (!searchTerm) {
+            return res.status(200).json({
+                message: "No search term provided",
+                count: 0,
+                boards: []
+            });
+        }
+
+        // Escape special regex characters
+        const escapedSearchTerm = searchTerm.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        // Search only boards the user owns or is a member of
+        const boards = await Board.find({
+            $and: [
+                {
+                    $or: [
+                        { owner: userId },
+                        { members: userId }
+                    ]
+                },
+                {
+                    title: {
+                        $regex: escapedSearchTerm,
+                        $options: "i"
+                    }
+                }
+            ]
+        }).sort({ updatedAt: -1 });
+
+        return res.status(200).json({
+            message: "Boards retrieved successfully",
+            count: boards.length,
+            boards
+        });
+
+    } catch (error) {
+        console.error("Search boards error:", error);
+
+        return res.status(500).json({
+            message: "Server error while searching boards"
+        });
+    }
+};

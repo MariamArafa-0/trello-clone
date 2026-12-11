@@ -1,6 +1,7 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import BoardSearch from "../features/boards/BoardSearch.jsx";
 import "./Navbar.css";
 
 function Navbar() {
@@ -52,6 +53,9 @@ function Navbar() {
                     Profile
                 </NavLink>
             </div>
+
+                {/* Board Search */}
+                <BoardSearch />
 
             {/* User Information and Logout */}
             <div className="navbar-user">
