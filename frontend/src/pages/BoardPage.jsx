@@ -278,7 +278,11 @@ function BoardPage() {
 
             <main className="board-content">
                 <h2>Board Workspace</h2>
-                <BoardLists key={id} boardId={id} />
+                <BoardLists
+                    key={id}
+                    boardId={id}
+                    members={board.members}
+                />
             </main>
             <EditBoardModal
                 isOpen={isEditModalOpen}

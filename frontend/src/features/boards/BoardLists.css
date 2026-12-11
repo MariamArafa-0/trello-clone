@@ -1,54 +1,102 @@
-.board-lists {
+.board-lists .list-row {
     display: flex;
-    align-items: flex-start;
     gap: 12px;
+    align-items: flex-start;
     overflow-x: auto;
-    padding: 12px 2px;
+    padding: 6px 3px 18px;
 }
 
-.board-lists > article,
-.board-lists > form {
-    box-sizing: border-box;
-    flex: 0 0 260px;
-    padding: 14px;
+.list-row .list-column, .list-row .list-add {
+    flex: 0 0 min(272px, 100%);
+    min-width: 0;
     border-radius: 12px;
+    padding: 8px;
     background: #f1f2f4;
     color: #172b4d;
+    box-shadow: 0 2px 5px #091e4226;
 }
 
-.board-lists > article h3 {
-    margin: 0;
-    font-size: 16px;
+.list-heading, .list-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.list-heading h3 {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 15px;
     overflow-wrap: anywhere;
+    cursor: grab;
 }
 
-.board-lists > form {
-    display: grid;
-    gap: 8px;
-}
+.list-heading h3:active { cursor: grabbing; }
+.list-heading span { font-size: 13px; color: #44546f; }
+.list-form, .list-menu { display: grid; gap: 8px; }
+.list-form label { font-size: 13px; font-weight: 600; }
 
-.board-lists input,
-.board-lists button {
+.list-form input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 9px;
     font: inherit;
-    padding: 8px 10px;
+    color: #172b4d;
+    background: white;
+    border: 1px solid #8590a2;
     border-radius: 6px;
 }
 
-.board-lists input {
-    min-width: 0;
-    border: 1px solid #8590a2;
-}
-
-.board-lists button {
-    justify-self: start;
-    border: 0;
-    background: #0c66e4;
-    color: white;
+.list-row button, .board-lists > [role="alert"] button {
     cursor: pointer;
+    background: transparent;
+    color: #172b4d;
+    font: inherit;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    min-height: 32px;
+    padding: 7px 10px;
+    text-align: left;
+    transition: background-color .2s, box-shadow .2s, transform .2s;
 }
 
-.board-lists button:disabled {
-    background: #dcdfe4;
-    color: #44546f;
-    cursor: default;
+.list-row .list-add {
+    padding: 12px 14px;
+    background: #ffffffda;
+    font-weight: 600;
+}
+
+.list-row .list-card {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    background: white;
+    overflow-wrap: anywhere;
+    box-shadow: 0 1px 2px #091e4233;
+}
+
+.list-row .list-primary { background: #0c66e4; color: white; }
+.list-row .list-danger, .list-warning { color: #ae2a19; }
+.list-row .over-limit { border-top: 4px solid #b42318; }
+.list-warning { font-size: 13px; padding: 4px 8px; }
+.board-lists > [role="alert"] { padding: 10px; color: #ae2a19; background: #ffebe6; }
+.list-actions button[type="button"] { font-size: 20px; line-height: 1; }
+.list-row button:disabled { opacity: .55; cursor: default; }
+.list-row :focus-visible { outline: 2px solid #0c66e4; outline-offset: 1px; }
+
+.list-row button:hover:enabled {
+    background: #dfe1e6;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px #091e4233;
+}
+
+.list-row .list-primary:hover:enabled { background: #0055cc; }
+.list-row .list-danger:hover:enabled { background: #b42318; color: white; }
+.list-row button:active:enabled { transform: translateY(0); box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .list-row button { transition: none; }
+    .list-row button:hover:enabled { transform: none; }
 }
