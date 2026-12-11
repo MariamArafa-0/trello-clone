@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import apiRequest from "../services/api.js";
 import { updateBoard,deleteBoard,toggleStarBoard } from "../services/boardService.js";
 import EditBoardModal from "../features/boards/EditBoardModal.jsx";
+import BoardLists from "../features/boards/BoardLists.jsx";
 import ManageMembersModal from "../features/boards/ManageMembersModal.jsx";
 import "./BoardPage.css";
 
@@ -277,7 +278,11 @@ function BoardPage() {
 
             <main className="board-content">
                 <h2>Board Workspace</h2>
-                <p>Your lists and cards will appear here.</p>
+                <BoardLists
+                    key={id}
+                    boardId={id}
+                    members={board.members}
+                />
             </main>
             <EditBoardModal
                 isOpen={isEditModalOpen}
