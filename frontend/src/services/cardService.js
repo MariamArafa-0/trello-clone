@@ -57,3 +57,7 @@ export const updateChecklistItem = (itemId, body) =>
 
 export const deleteChecklistItem = (itemId) =>
     apiRequest(`/checklist-items/${itemId}`, { method: "DELETE" });
+
+// ----- AI -----
+export const summarizeCard = (cardId) =>
+    apiRequest(`/cards/${cardId}/summarize`, { method: "POST" });

@@ -13,6 +13,7 @@ import {
 import {
     getBoardLabels, createLabel, updateLabel, deleteLabel
 } from "../controllers/labelController.js";
+import { summarizeCard } from "../controllers/aiController.js";
 
 // Mounted at /api. authMiddleware is applied per route so that unrelated
 // /api paths are not affected.
@@ -44,6 +45,7 @@ router.post("/boards/:boardId/labels", authMiddleware, createLabel);
 router.put("/labels/:id", authMiddleware, updateLabel);
 router.delete("/labels/:id", authMiddleware, deleteLabel);
 
-// POST /api/cards/:id/summarize is added in the AI stage, after comments work.
+// AI summary of a card's comment thread
+router.post("/cards/:id/summarize", authMiddleware, summarizeCard);
 
 export default router;

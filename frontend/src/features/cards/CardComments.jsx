@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getComments, addComment, updateComment, deleteComment } from "../../services/cardService.js";
 import Avatar from "./Avatar.jsx";
+import CardAISummary from "./CardAISummary.jsx";
 
 function CardComments({ cardId, currentUserId }) {
     const [comments, setComments] = useState([]);
@@ -99,6 +100,8 @@ function CardComments({ cardId, currentUserId }) {
     return (
         <section className="cd-section">
             <h3 className="cd-section-title">Comments {comments.length > 0 && <span>({comments.length})</span>}</h3>
+
+            <CardAISummary cardId={cardId} commentCount={comments.length} />
 
             <form className="cd-comment-form" onSubmit={handleAdd}>
                 <textarea

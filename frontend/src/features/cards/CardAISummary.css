@@ -1,0 +1,17 @@
+.cd-ai { margin-bottom: 14px; }
+
+.cd-ai-btn { background: #ede7ff; color: #5e4db2; }
+.cd-ai-btn:hover:not(:disabled) { background: #dfd8fd; }
+
+.cd-ai-result {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1px solid #cfc4f5;
+    border-radius: 10px;
+    background: #f6f3ff;
+}
+
+.cd-ai-head { display: flex; align-items: center; justify-content: space-between; color: #5e4db2; font-size: 14px; }
+.cd-ai-text { margin: 6px 0; white-space: pre-wrap; word-break: break-word; font-size: 14px; line-height: 1.5; }
+.cd-ai-foot { margin: 0; color: #6b778c; font-size: 12px; }
+.cd-ai-outdated { margin: 6px 0 0; color: #a54800; font-size: 12px; font-weight: 600; }
