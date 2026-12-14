@@ -12,13 +12,15 @@ import "./CardDetailsModal.css";
  * Card details modal (Member 5).
  *
  * Props:
+ *  - renderHeader  optional (card, updateCard) => node, replaces the plain heading (Member 4 adds
+ *                  title and description editing, move, cover, copy, archive and delete here)
  *  - cardId        id of the card to show
  *  - boardId       id of the card's board
  *  - boardMembers  board.members (populated users) used by the assign picker
  *  - onClose(card) called when the modal closes, with the latest card data
  *                  so the board can refresh the small card
  */
-function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose }) {
+function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose, renderHeader }) {
     const { user } = useAuth();
     const currentUserId = user?.id || user?._id;
 
@@ -85,10 +87,12 @@ function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose }) {
 
                 {card && (
                     <>
-                        <header className="cd-header">
-                            <h2>{card.title}</h2>
-                            {card.description && <p className="cd-description">{card.description}</p>}
-                        </header>
+                        {renderHeader ? renderHeader(card, updateCard) : (
+                            <header className="cd-header">
+                                <h2>{card.title}</h2>
+                                {card.description && <p className="cd-description">{card.description}</p>}
+                            </header>
+                        )}
 
                         <CardMembers
                             cardId={card._id}
