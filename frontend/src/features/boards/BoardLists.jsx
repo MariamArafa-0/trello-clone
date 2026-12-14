@@ -6,6 +6,16 @@ import {
     getBoardLists, addBoardList, editBoardList, moveBoardList, deleteBoardList, archiveBoardList
 } from "../../services/listService.js";
 import CardDetailsModal from "../cards/CardDetailsModal.jsx";
+// Member 4 (cards): drag and drop, add a card, search and filters, card management.
+import { useSearchParams } from "react-router-dom";
+import { DragDropContext } from "@hello-pangea/dnd";
+import useBoardCards from "../cards/useBoardCards.js";
+import ListCards from "../cards/ListCards.jsx";
+import CardToolbar from "../cards/CardToolbar.jsx";
+import CardManage from "../cards/CardManage.jsx";
+import { cardArchiveAdapter } from "../cards/cardsService.js";
+import { EMPTY_FILTER, cardsOfList, matchesFilter } from "../cards/cardUtils.js";
+import "../cards/cards.css";
 import "./BoardLists.css";
 
 const LIST_COLORS = [
@@ -101,10 +111,26 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
     const rowRef = useRef(null);
     const dragRef = useRef(null);
     const frameRef = useRef(null);
-    const [cardId, setCardId] = useState(null);
+    // The open card lives in the address (?card=id): it survives a refresh and can be shared.
+    const [params, setParams] = useSearchParams();
+    const cardId = params.get("card");
+    const setCardId = id => (id ? setParams({ card: id }) : setParams({}, { replace: true }));
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
     const [refresh, setRefresh] = useState(0);
+    const cardData = useBoardCards(boardId, refresh);
+    const [filter, setFilter] = useState(EMPTY_FILTER);
+    const visibleCards = listId => cardsOfList(cardData.cards, listId).filter(card => matchesFilter(card, filter));
+    const labelsOnBoard = [...new Map(cardData.cards.flatMap(card => card.labels).map(label => [label._id, label])).values()];
+
+    // Called by the drag library when a card is dropped.
+    function onCardDragEnd({ source, destination, draggableId }) {
+        if (!destination) return; // dropped outside every list
+        if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+        // With a filter on, some cards are hidden: find the visible card we dropped in front of.
+        const others = visibleCards(destination.droppableId).filter(card => card._id !== draggableId);
+        cardData.moveCard(draggableId, destination.droppableId, others[destination.index]?._id);
+    }
 
     useEffect(() => {
         const controller = new AbortController();
@@ -247,15 +273,19 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
             {archiveOpen === undefined && <div className="m3-archive-toolbar">
                 <button type="button" className="m3-archive-launch" onClick={() => setLocalArchive(true)}>Archived items</button>
             </div>}
+            <CardToolbar boardId={boardId} filter={filter} setFilter={setFilter}
+                labels={labelsOnBoard} members={members ?? []} />
+            {cardData.error && <div role="alert">{cardData.error} <button onClick={() => cardData.setError("")}>Dismiss</button></div>}
             {error && <div role="alert">{error} <button onClick={() => {
                 setError("");
                 setRefresh(value => value + 1);
             }}>Reload lists</button></div>}
             {!lists && !error && <p>Loading lists…</p>}
-            {lists && <div ref={rowRef} className={`list-row${dragPreview ? " m3-dragging" : ""}`}>
+            {lists && <DragDropContext onDragEnd={onCardDragEnd}><div ref={rowRef} className={`list-row${dragPreview ? " m3-dragging" : ""}`}>
                 {lists.map((list, index) => {
                     const id = list._id;
-                    const count = (list.cards ?? []).length;
+                    const count = cardData.loaded ? cardsOfList(cardData.cards, id).length : (list.cards ?? []).length;
+                    const shown = visibleCards(id);
                     const over = list.wipLimit != null && count > list.wipLimit;
                     return (
                         <article key={id} data-list-id={id}
@@ -281,11 +311,8 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
                                         onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setMenu(menu?.id === id ? null : { id, top: Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 360)), left: Math.max(8, Math.min(r.right - 280, window.innerWidth - 288)) }); }}>•••</button>
                                 </div>
                             {over && <p className="list-warning">Over card limit</p>}
-                            {(list.cards ?? []).map(card => (
-                                <button className="list-card" key={card._id} onClick={() => setCardId(card._id)}>
-                                    {card.isComplete && "✓ "}{card.title}
-                                </button>
-                            ))}
+                            <ListCards list={list} cards={shown} hiddenCount={count - shown.length}
+                                onOpen={setCardId} actions={cardData} />
                         </article>
                     );
                 })}
@@ -300,7 +327,7 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
                         + Add list
                     </button>
                 )}
-            </div>}
+            </div></DragDropContext>}
             {menu && createPortal(<>
                 <div className="m3-menu-scrim" onClick={() => setMenu(null)} />
                 <div className="m3-floating-menu" style={{ top: menu.top, left: menu.left }}>
@@ -337,9 +364,13 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
                 <div className="m3-actions"><button disabled={saving} onClick={() => { setDeleting(null); setError(""); }}>Cancel</button>
                     <button className="m3-danger" disabled={saving} onClick={() => save(() => deleteBoardList(boardId, deleting._id))}>Delete list</button></div>
             </ListDialog>}
-            {(archiveOpen ?? localArchive) && <ArchivedItems boardId={boardId} scope="board" adapters={archiveAdapters}
+            {(archiveOpen ?? localArchive) && <ArchivedItems boardId={boardId} scope="board" adapters={archiveAdapters ?? { cards: cardArchiveAdapter }}
                 onClose={onArchiveClose ?? (() => setLocalArchive(false))} onChanged={() => setRefresh(v => v + 1)} />}
             {cardId && <CardDetailsModal cardId={cardId} boardId={boardId} boardMembers={members}
+                renderHeader={(card, updateCard) => (
+                    <CardManage card={card} lists={lists ?? []} cards={cardData.cards} actions={cardData}
+                        onChange={updateCard} onClose={() => { setCardId(null); setRefresh(value => value + 1); }} />
+                )}
                 onClose={() => { setCardId(null); setRefresh(value => value + 1); }} />}
         </section>
     );
