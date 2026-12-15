@@ -15,9 +15,15 @@ const boards = new Map(); // boardId -> Set of listener functions
 
 const joinBoard = (boardId) => {
     socket.emit("board:join", boardId, (answer) => {
-        if (!answer?.ok) console.warn("Could not join board room:", answer?.message);
+       if (!answer?.ok) console.warn("Could not join board room:", answer?.message);
     });
 };
+
+/*const joinBoard = (boardId) => {
+    socket.emit("board:join", boardId, (answer) => {
+        console.log("Board join response:", boardId, answer);
+    });
+};*/
 
 const dispatch = (event, payload) => {
     if (!payload?.boardId) return; // only board events carry a board id
@@ -32,11 +38,14 @@ const getSocket = () => {
         });
         socket.on("connect", () => boards.forEach((_, boardId) => joinBoard(boardId)));
         socket.on("disconnect", (reason) => {
-            // Network drops and server restarts reconnect by themselves. When the server closes the
-            // connection on purpose, the client does not retry, so do it here while a board is open.
+             //Network drops and server restarts reconnect by themselves. When the server closes the
+             //connection on purpose, the client does not retry, so do it here while a board is open.
             if (reason === "io server disconnect" && boards.size > 0) socket.connect();
         });
+       
         socket.onAny(dispatch);
+        
+
     }
     return socket;
 };
