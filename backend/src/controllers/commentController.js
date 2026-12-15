@@ -1,4 +1,5 @@
 import Comment from "../models/Comment.js";
+import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
@@ -48,6 +49,7 @@ export const addComment = async (req, res) => {
             author: req.user._id
         });
         await comment.populate("author", AUTHOR_FIELDS);
+        emitBoardEvent(req, comment.board, "comment:created", { cardId: String(card._id), commentId: String(comment._id) });
 
         return res.status(201).json({ message: "Comment added successfully", comment });
     } catch (error) {
@@ -80,6 +82,7 @@ export const updateComment = async (req, res) => {
         comment.isEdited = true;
         await comment.save();
         await comment.populate("author", AUTHOR_FIELDS);
+        emitBoardEvent(req, comment.board, "comment:updated", { cardId: String(comment.card), commentId: String(comment._id) });
 
         return res.status(200).json({ message: "Comment updated successfully", comment });
     } catch (error) {
@@ -92,6 +95,7 @@ export const deleteComment = async (req, res) => {
     try {
         const comment = await getOwnComment(req.params.id, req.user);
         await comment.deleteOne();
+        emitBoardEvent(req, comment.board, "comment:deleted", { cardId: String(comment.card), commentId: String(comment._id) });
 
         return res.status(200).json({ message: "Comment deleted successfully" });
     } catch (error) {

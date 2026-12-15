@@ -15,7 +15,8 @@ function LabelChip({ label }) {
     );
 }
 
-function CardLabels({ cardId, boardId, labels, onChange }) {
+// refreshKey changes when another member created, renamed or deleted a label (real-time)
+function CardLabels({ cardId, boardId, labels, onChange, refreshKey = 0 }) {
     const [open, setOpen] = useState(false);
     const [boardLabels, setBoardLabels] = useState([]);
     const [busyId, setBusyId] = useState(null);
@@ -41,7 +42,7 @@ function CardLabels({ cardId, boardId, labels, onChange }) {
         return () => {
             ignore = true;
         };
-    }, [boardId]);
+    }, [boardId, refreshKey]);
 
     const attachedIds = new Set(labels.map((label) => label._id));
 

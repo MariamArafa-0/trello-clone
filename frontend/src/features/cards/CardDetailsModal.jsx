@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getCardDetails } from "../../services/cardService.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import useBoardSocket from "../../realtime/useBoardSocket.js";
 import CardMembers from "./CardMembers.jsx";
 import CardLabels from "./CardLabels.jsx";
 import CardDueDate from "./CardDueDate.jsx";
@@ -55,6 +56,47 @@ function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose, renderH
         };
     }, [cardId]);
 
+    // Real-time: other members change this card, its comments, or the board's labels
+    const [commentsVersion, setCommentsVersion] = useState(0);
+    const [labelsVersion, setLabelsVersion] = useState(0);
+    const reloadTimer = useRef(null);
+
+    useEffect(() => () => clearTimeout(reloadTimer.current), []);
+
+    // Reloads the card without a spinner. Several events in a row cause one reload.
+    const scheduleCardReload = () => {
+        clearTimeout(reloadTimer.current);
+        reloadTimer.current = setTimeout(async () => {
+            try {
+                const data = await getCardDetails(cardId);
+                setCard(data.card);
+            } catch {
+                // the next event, or reopening the card, tries again
+            }
+        }, 200);
+    };
+
+    useBoardSocket(boardId, (event, payload) => {
+        const target = payload.cardId ?? payload.card?._id;
+
+        if (event === "card:deleted" && target === cardId) {
+            onClose?.(null);
+            return;
+        }
+        if (event.startsWith("label:")) {
+            setLabelsVersion((value) => value + 1);
+            scheduleCardReload();
+            return;
+        }
+        if (target !== cardId) return; // an event about another card
+
+        if (event.startsWith("comment:")) {
+            setCommentsVersion((value) => value + 1);
+            return;
+        }
+        scheduleCardReload();
+    });
+
     const close = () => onClose?.(cardRef.current);
 
     useEffect(() => {
@@ -105,6 +147,7 @@ function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose, renderH
                             cardId={card._id}
                             boardId={boardId}
                             labels={card.labels || []}
+                            refreshKey={labelsVersion}
                             onChange={(labels) => updateCard({ labels })}
                         />
 
@@ -123,7 +166,7 @@ function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose, renderH
                             }
                         />
 
-                        <CardComments cardId={card._id} currentUserId={currentUserId} />
+                        <CardComments cardId={card._id} currentUserId={currentUserId} reloadKey={commentsVersion} />
                     </>
                 )}
             </div>

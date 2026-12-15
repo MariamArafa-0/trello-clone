@@ -1,0 +1,68 @@
+// One shared real-time connection for the whole app.
+// Pages subscribe to a board and are called when an event for that board arrives.
+//
+// - The connection is opened when the first board is subscribed and closed when the last one
+//   is left, so a logged-out user never keeps a connection with an old identity.
+// - Rooms are lost when the connection drops, so every board is joined again on reconnect.
+// - The login token is read at each connection attempt, so a new login is picked up.
+import { io } from "socket.io-client";
+
+// Set VITE_SOCKET_URL when the API is not on localhost:5000 (deployment)
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+
+let socket = null;
+const boards = new Map(); // boardId -> Set of listener functions
+
+const joinBoard = (boardId) => {
+    socket.emit("board:join", boardId, (answer) => {
+        if (!answer?.ok) console.warn("Could not join board room:", answer?.message);
+    });
+};
+
+const dispatch = (event, payload) => {
+    if (!payload?.boardId) return; // only board events carry a board id
+    boards.get(String(payload.boardId))?.forEach((listener) => listener(event, payload));
+};
+
+const getSocket = () => {
+    if (!socket) {
+        socket = io(SOCKET_URL, {
+            autoConnect: false,
+            auth: (callback) => callback({ token: localStorage.getItem("token") })
+        });
+        socket.on("connect", () => boards.forEach((_, boardId) => joinBoard(boardId)));
+        socket.on("disconnect", (reason) => {
+            // Network drops and server restarts reconnect by themselves. When the server closes the
+            // connection on purpose, the client does not retry, so do it here while a board is open.
+            if (reason === "io server disconnect" && boards.size > 0) socket.connect();
+        });
+        socket.onAny(dispatch);
+    }
+    return socket;
+};
+
+// Returns a function that stops the subscription.
+export const subscribeToBoard = (boardId, listener) => {
+    const current = getSocket();
+
+    let listeners = boards.get(boardId);
+    if (!listeners) {
+        listeners = new Set();
+        boards.set(boardId, listeners);
+        if (current.connected) joinBoard(boardId);
+    }
+    listeners.add(listener);
+    current.connect(); // does nothing if it is already connected or connecting
+
+    return () => {
+        listeners.delete(listener);
+        if (listeners.size > 0) return;
+
+        boards.delete(boardId);
+        if (current.connected) current.emit("board:leave", boardId);
+        if (boards.size === 0) current.disconnect();
+    };
+};
+
+// The api helper sends this, so the server does not notify the browser that made the change.
+export const getSocketId = () => (socket?.connected ? socket.id : undefined);

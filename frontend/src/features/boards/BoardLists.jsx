@@ -7,13 +7,14 @@ import {
 } from "../../services/listService.js";
 import CardDetailsModal from "../cards/CardDetailsModal.jsx";
 // Member 4 (cards): drag and drop, add a card, search and filters, card management.
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DragDropContext } from "@hello-pangea/dnd";
 import useBoardCards from "../cards/useBoardCards.js";
 import ListCards from "../cards/ListCards.jsx";
 import CardToolbar from "../cards/CardToolbar.jsx";
 import CardManage from "../cards/CardManage.jsx";
 import { cardArchiveAdapter } from "../cards/cardsService.js";
+import useBoardRealtime from "../../realtime/useBoardRealtime.js";
 import { EMPTY_FILTER, cardsOfList, matchesFilter } from "../cards/cardUtils.js";
 import "../cards/cards.css";
 import "./BoardLists.css";
@@ -119,6 +120,12 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
     const [error, setError] = useState("");
     const [refresh, setRefresh] = useState(0);
     const cardData = useBoardCards(boardId, refresh);
+    // Real-time: reload lists and cards when another member changes the board
+    const navigate = useNavigate();
+    useBoardRealtime(boardId, {
+        onChange: () => setRefresh(value => value + 1),
+        onRemoved: () => navigate("/board")
+    });
     const [filter, setFilter] = useState(EMPTY_FILTER);
     const visibleCards = listId => cardsOfList(cardData.cards, listId).filter(card => matchesFilter(card, filter));
     const labelsOnBoard = [...new Map(cardData.cards.flatMap(card => card.labels).map(label => [label._id, label])).values()];

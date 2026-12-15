@@ -3,7 +3,8 @@ import { getComments, addComment, updateComment, deleteComment } from "../../ser
 import Avatar from "./Avatar.jsx";
 import CardAISummary from "./CardAISummary.jsx";
 
-function CardComments({ cardId, currentUserId }) {
+// reloadKey changes when another member added, edited or deleted a comment (real-time)
+function CardComments({ cardId, currentUserId, reloadKey = 0 }) {
     const [comments, setComments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -20,7 +21,7 @@ function CardComments({ cardId, currentUserId }) {
 
         const load = async () => {
             try {
-                setLoading(true);
+                if (reloadKey === 0) setLoading(true); // no spinner for live reloads
                 setError("");
                 const data = await getComments(cardId);
                 if (!ignore) setComments(data.comments || []);
@@ -35,7 +36,7 @@ function CardComments({ cardId, currentUserId }) {
         return () => {
             ignore = true;
         };
-    }, [cardId]);
+    }, [cardId, reloadKey]);
 
     const handleAdd = async (event) => {
         event.preventDefault();

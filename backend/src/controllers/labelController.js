@@ -1,5 +1,6 @@
 import Card from "../models/Card.js";
 import Label, { LABEL_COLORS } from "../models/Label.js";
+import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
@@ -45,6 +46,7 @@ export const createLabel = async (req, res) => {
             color: validateColor(req.body?.color),
             board: board._id
         });
+        emitBoardEvent(req, board._id, "label:created", { labelId: String(label._id) });
 
         return res.status(201).json({ message: "Label created successfully", label });
     } catch (error) {
@@ -76,6 +78,7 @@ export const updateLabel = async (req, res) => {
         if (name !== undefined) label.name = validateName(name);
         if (color !== undefined) label.color = validateColor(color);
         await label.save();
+        emitBoardEvent(req, label.board, "label:updated", { labelId: String(label._id) });
 
         return res.status(200).json({ message: "Label updated successfully", label });
     } catch (error) {
@@ -93,6 +96,7 @@ export const deleteLabel = async (req, res) => {
             { $pull: { labels: label._id } }
         );
         await label.deleteOne();
+        emitBoardEvent(req, label.board, "label:deleted", { labelId: String(label._id) });
 
         return res.status(200).json({ message: "Label deleted successfully" });
     } catch (error) {

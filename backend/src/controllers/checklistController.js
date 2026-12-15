@@ -1,4 +1,5 @@
 import Card from "../models/Card.js";
+import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
@@ -57,6 +58,7 @@ export const createChecklist = async (req, res) => {
 
         card.checklists.push({ title, position: nextPosition(card.checklists) });
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "checklist" });
 
         const checklist = card.checklists[card.checklists.length - 1];
         return res.status(201).json({ message: "Checklist created successfully", checklist });
@@ -85,6 +87,7 @@ export const updateChecklist = async (req, res) => {
             checklist.position = position;
         }
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "checklist" });
 
         return res.status(200).json({ message: "Checklist updated successfully", checklist });
     } catch (error) {
@@ -99,6 +102,7 @@ export const deleteChecklist = async (req, res) => {
 
         card.checklists.pull(req.params.id);
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "checklist" });
 
         return res.status(200).json({ message: "Checklist deleted successfully" });
     } catch (error) {
@@ -124,6 +128,7 @@ export const addChecklistItem = async (req, res) => {
 
         checklist.items.push(item);
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "checklist" });
 
         const created = checklist.items[checklist.items.length - 1];
         return res.status(201).json({
@@ -173,6 +178,7 @@ export const updateChecklistItem = async (req, res) => {
             item.position = position;
         }
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "checklist" });
 
         return res.status(200).json({
             message: "Checklist item updated successfully",
@@ -191,6 +197,7 @@ export const deleteChecklistItem = async (req, res) => {
 
         checklist.items.pull(req.params.id);
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "checklist" });
 
         return res.status(200).json({ message: "Checklist item deleted successfully" });
     } catch (error) {

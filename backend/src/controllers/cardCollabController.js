@@ -1,5 +1,6 @@
 import Card from "../models/Card.js";
 import Label from "../models/Label.js";
+import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
@@ -58,6 +59,7 @@ export const updateCardMembers = async (req, res) => {
         card.assignees = [...assignees];
         await card.save();
         await card.populate("assignees", USER_FIELDS);
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "members" });
 
         return res.status(200).json({
             message: "Card members updated successfully",
@@ -97,6 +99,7 @@ export const updateCardLabels = async (req, res) => {
         card.labels = [...labels];
         await card.save();
         await card.populate("labels");
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "labels" });
 
         return res.status(200).json({
             message: "Card labels updated successfully",
@@ -144,6 +147,7 @@ export const updateCardDueDate = async (req, res) => {
         }
 
         await card.save();
+        emitBoardEvent(req, card.board, "card:updated", { cardId: String(card._id), change: "dueDate" });
 
         return res.status(200).json({
             message: "Card dates updated successfully",
