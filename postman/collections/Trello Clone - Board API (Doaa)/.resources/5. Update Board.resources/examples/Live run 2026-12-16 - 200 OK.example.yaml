@@ -1,0 +1,46 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards/{{boardId}}"
+  method: PUT
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "title": "University Project - Updated",
+        "description": "Updated description",
+        "isArchived": false,
+        "background": {
+          "color": "#519839"
+        }
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "Board updated successfully",
+        "board": {
+          "_id": "6b22b62670ebf9b87f3ab2a0",
+          "title": "University Project - Updated",
+          "description": "Updated description",
+          "background": {
+            "color": "#519839",
+            "imageUrl": ""
+          },
+          "isArchived": false,
+          "owner": "6b22b62670ebf9b87f3ab29e",
+          "members": [
+            "6b22b62670ebf9b87f3ab29e"
+          ],
+          "createdAt": "2026-12-16T16:02:46.862Z",
+          "updatedAt": "2026-12-16T16:02:46.910Z",
+          "__v": 0
+        }
+      }
+order: 1000

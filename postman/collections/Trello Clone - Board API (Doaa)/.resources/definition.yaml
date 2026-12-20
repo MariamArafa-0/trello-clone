@@ -1,0 +1,26 @@
+$kind: collection
+description: |-
+  # Board API
+
+  Board endpoints of the Trello Clone (Trilobone) project - Doaa's part (`backend/src/controllers/boardController.js`, mounted at `/api/boards`).
+
+  ## Setup
+  1. Start the backend (default `http://localhost:5000`).
+  2. Log in through the app or `POST /api/auth/login` and paste the returned JWT into the collection variable `token`. Every board endpoint requires the header `Authorization: Bearer <token>` (set once at collection level).
+  3. Run **1. Create Board** first - its test script automatically saves the new board's `_id` into the `boardId` variable used by the other requests.
+  4. For Add/Remove Member, set `memberId` to another registered user's `_id`.
+
+  ## Notes
+  - All request/response bodies are JSON.
+  - The first saved example on each request is a REAL response captured on 2026-12-16 by running the repo backend locally against a fresh temporary MongoDB (test owner/member users). The other examples show the main error cases from the controller.
+variables:
+  baseUrl: http://localhost:5000
+  token: PASTE_YOUR_JWT_HERE
+  boardId: ""
+  memberId: ""
+auth:
+  - id: f59c37a5-9259-46c4-b166-8eb9df037b37
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

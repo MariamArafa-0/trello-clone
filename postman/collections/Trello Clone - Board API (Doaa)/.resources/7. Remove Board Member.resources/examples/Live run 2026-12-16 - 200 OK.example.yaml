@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards/{{boardId}}/members/{{memberId}}"
+  method: DELETE
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "Member removed successfully",
+        "board": {
+          "_id": "6b22b62670ebf9b87f3ab2a0",
+          "title": "University Project - Updated",
+          "description": "Updated description",
+          "background": {
+            "color": "#519839",
+            "imageUrl": ""
+          },
+          "isArchived": false,
+          "owner": "6b22b62670ebf9b87f3ab29e",
+          "members": [
+            "6b22b62670ebf9b87f3ab29e"
+          ],
+          "createdAt": "2026-12-16T16:02:46.862Z",
+          "updatedAt": "2026-12-16T16:02:46.933Z",
+          "__v": 2
+        }
+      }
+order: 1000

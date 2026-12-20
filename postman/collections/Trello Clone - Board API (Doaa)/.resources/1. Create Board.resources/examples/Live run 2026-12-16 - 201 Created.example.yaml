@@ -1,0 +1,46 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "title": "University Project",
+        "description": "Board for the team project",
+        "background": {
+          "color": "#0c66e4",
+          "imageUrl": ""
+        }
+      }
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "Board created successfully",
+        "board": {
+          "title": "University Project",
+          "description": "Board for the team project",
+          "background": {
+            "color": "#0c66e4",
+            "imageUrl": ""
+          },
+          "isArchived": false,
+          "owner": "6b22b62670ebf9b87f3ab29e",
+          "members": [
+            "6b22b62670ebf9b87f3ab29e"
+          ],
+          "_id": "6b22b62670ebf9b87f3ab2a0",
+          "createdAt": "2026-12-16T16:02:46.862Z",
+          "updatedAt": "2026-12-16T16:02:46.862Z",
+          "__v": 0
+        }
+      }
+order: 1000

@@ -1,0 +1,13 @@
+$kind: http-request
+description: |-
+  Permanently deletes the board and everything belonging to it: its lists, cards, labels and comments. The board is also removed from every user's `starredBoards`.
+
+  **Access:** board owner only.
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 400 invalid board ID; 403 not the owner; 404 board not found; 401; 500.
+url: "{{baseUrl}}/api/boards/{{boardId}}"
+method: DELETE
+examples: ./.resources/9. Delete Board.resources/examples
+order: 9000

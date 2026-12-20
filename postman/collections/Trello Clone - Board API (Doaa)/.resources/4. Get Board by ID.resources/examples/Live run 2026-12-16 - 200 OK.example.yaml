@@ -1,0 +1,45 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards/{{boardId}}"
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "Board retrieved successfully",
+        "board": {
+          "_id": "6b22b62670ebf9b87f3ab2a0",
+          "title": "University Project",
+          "description": "Board for the team project",
+          "background": {
+            "color": "#0c66e4",
+            "imageUrl": ""
+          },
+          "isArchived": false,
+          "owner": {
+            "_id": "6b22b62670ebf9b87f3ab29e",
+            "fullName": "Doaa Owner",
+            "username": "doaa_owner",
+            "email": "doaa.owner@example.com"
+          },
+          "members": [
+            {
+              "_id": "6b22b62670ebf9b87f3ab29e",
+              "fullName": "Doaa Owner",
+              "username": "doaa_owner",
+              "email": "doaa.owner@example.com"
+            }
+          ],
+          "createdAt": "2026-12-16T16:02:46.862Z",
+          "updatedAt": "2026-12-16T16:02:46.862Z",
+          "__v": 0,
+          "isStarred": false,
+          "isOwner": true
+        }
+      }
+order: 1000

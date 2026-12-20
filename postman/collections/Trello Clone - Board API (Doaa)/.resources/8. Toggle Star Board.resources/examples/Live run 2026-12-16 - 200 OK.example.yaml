@@ -1,0 +1,17 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards/{{boardId}}/star"
+  method: PATCH
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "Board starred successfully",
+        "isStarred": true
+      }
+order: 1000

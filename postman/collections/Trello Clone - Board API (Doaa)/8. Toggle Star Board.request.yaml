@@ -1,0 +1,13 @@
+$kind: http-request
+description: |-
+  Stars the board if it is not starred by the current user, or unstars it if it is. The response `isStarred` is the new state. No request body.
+
+  **Access:** owner or member.
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 400 invalid board ID; 403 not owner/member; 404 board not found; 401; 500.
+url: "{{baseUrl}}/api/boards/{{boardId}}/star"
+method: PATCH
+examples: ./.resources/8. Toggle Star Board.resources/examples
+order: 8000

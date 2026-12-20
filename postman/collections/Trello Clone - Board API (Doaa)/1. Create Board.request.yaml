@@ -1,0 +1,35 @@
+$kind: http-request
+description: |-
+  Creates a new board owned by the logged-in user. The owner is automatically added to `members`.
+
+  **Auth:** Bearer token required.
+
+  **Body fields**
+  - `title` (string, required, non-empty)
+  - `description` (string, optional, default `""`)
+  - `background` (object, optional): `color` and/or `imageUrl`, both strings. Default color `#0c66e4`.
+
+  **Errors:** 400 title missing/not a string, description not a string, invalid background, or database validation error; 401 no/invalid token; 500 server error.
+url: "{{baseUrl}}/api/boards"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "University Project",
+      "description": "Board for the team project",
+      "background": {
+        "color": "#0c66e4",
+        "imageUrl": ""
+      }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const data = pm.response.json();
+      if (data.board && data.board._id) { pm.collectionVariables.set('boardId', data.board._id); }
+    language: text/javascript
+examples: ./.resources/1. Create Board.resources/examples
+order: 1000

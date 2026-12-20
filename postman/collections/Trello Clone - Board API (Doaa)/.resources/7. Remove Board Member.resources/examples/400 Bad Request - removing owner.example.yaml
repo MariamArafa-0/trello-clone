@@ -1,0 +1,16 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards/{{boardId}}/members/{{memberId}}"
+  method: DELETE
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "The board owner cannot be removed"
+      }
+order: 2000
