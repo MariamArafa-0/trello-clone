@@ -12,6 +12,7 @@ const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
 
 let socket = null;
 const boards = new Map(); // boardId -> Set of listener functions
+const userListeners = new Set();
 
 const joinBoard = (boardId) => {
     socket.emit("board:join", boardId, (answer) => {
@@ -26,6 +27,10 @@ const joinBoard = (boardId) => {
 };*/
 
 const dispatch = (event, payload) => {
+    if (event === "boards:changed") {
+        userListeners.forEach((listener) => listener(event, payload));
+        return;
+    }
     if (!payload?.boardId) return; // only board events carry a board id
     boards.get(String(payload.boardId))?.forEach((listener) => listener(event, payload));
 };
@@ -39,8 +44,8 @@ const getSocket = () => {
         socket.on("connect", () => boards.forEach((_, boardId) => joinBoard(boardId)));
         socket.on("disconnect", (reason) => {
              //Network drops and server restarts reconnect by themselves. When the server closes the
-             //connection on purpose, the client does not retry, so do it here while a board is open.
-            if (reason === "io server disconnect" && boards.size > 0) socket.connect();
+             //connection on purpose, the client does not retry, so do it here while subscribed.
+            if (reason === "io server disconnect" && (boards.size > 0 || userListeners.size > 0)) socket.connect();
         });
        
         socket.onAny(dispatch);
@@ -69,7 +74,18 @@ export const subscribeToBoard = (boardId, listener) => {
 
         boards.delete(boardId);
         if (current.connected) current.emit("board:leave", boardId);
-        if (boards.size === 0) current.disconnect();
+        if (boards.size === 0 && userListeners.size === 0) current.disconnect();
+    };
+};
+
+export const subscribeToUser = (listener) => {
+    const current = getSocket();
+    userListeners.add(listener);
+    current.connect();
+
+    return () => {
+        userListeners.delete(listener);
+        if (boards.size === 0 && userListeners.size === 0) current.disconnect();
     };
 };
 

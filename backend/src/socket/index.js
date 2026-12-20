@@ -14,6 +14,7 @@ import { isBoardMember, isValidId } from "../utils/access.js";
 const MAX_ROOMS_PER_SOCKET = 20;
 
 export const roomName = (boardId) => String(boardId);
+export const userRoomName = (userId) => `user:${userId}`;
 
 // Browsers allowed to connect. CLIENT_URL is a comma separated list (for deployment).
 // Outside production, any localhost port is allowed so Vite can use 5173, 5174, ...
@@ -48,6 +49,8 @@ const authenticate = async (socket, next) => {
 };
 
 const registerHandlers = (socket) => {
+    socket.join(userRoomName(socket.data.userId));
+
     // client -> server: socket.emit("board:join", boardId, (answer) => ...)
     socket.on("board:join", async (boardId, ack) => {
         const reply = typeof ack === "function" ? ack : () => {};
@@ -94,6 +97,24 @@ export const initSocket = (httpServer, app) => {
 
     app.set("io", io); // emitBoardEvent reads it from here
     return io;
+};
+
+export const emitToUsers = (req, userIds, event, payload = {}) => {
+    try {
+        const io = req.app.get("io");
+        if (!io) return;
+
+        const rooms = [...new Set(userIds.map((id) => userRoomName(id)))];
+        if (rooms.length === 0) return;
+
+        let target = io.to(rooms);
+        const origin = req.headers?.["x-socket-id"];
+        if (typeof origin === "string" && origin) target = target.except(origin);
+
+        target.emit(event, payload);
+    } catch (error) {
+        console.error("Real-time user event failed:", event, error.message);
+    }
 };
 
 // Call when a member is removed: their open pages stop receiving the board's events.

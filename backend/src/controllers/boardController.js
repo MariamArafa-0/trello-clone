@@ -6,7 +6,19 @@ import Card from "../models/Card.js";
 import Comment from "../models/Comment.js";
 import Label from "../models/Label.js";
 import List from "../models/List.js";
-import { removeUserFromBoard, closeBoardRoom } from "../socket/index.js";
+import { removeUserFromBoard, closeBoardRoom, emitToUsers } from "../socket/index.js";
+import { emitBoardEvent } from "../utils/boardEvents.js";
+
+const notifyBoardChanged = (req, board, change, extraUserIds = []) => {
+    emitBoardEvent(req, board._id, "board:updated", { change });
+    emitToUsers(
+        req,
+        [board.owner, ...board.members, ...extraUserIds],
+        "boards:changed",
+        { boardId: String(board._id), change }
+    );
+};
+
 //Create a new board
 export const createBoard = async (req, res) => {
 
@@ -54,6 +66,11 @@ export const createBoard = async (req, res) => {
             owner: req.user._id,
             members: [req.user._id]
 
+        });
+
+        emitToUsers(req, [req.user._id], "boards:changed", {
+            boardId: String(newBoard._id),
+            change: "created"
         });
 
         return res.status(201).json({
@@ -284,6 +301,8 @@ export const updateBoard = async (req, res) => {
 
         await board.save();
 
+        notifyBoardChanged(req, board, "updated");
+
         return res.status(200).json({
             message: "Board updated successfully",
             board
@@ -354,6 +373,8 @@ export const addBoardMember = async (req, res) => {
         board.members.push(memberId);
 
         await board.save();
+
+        notifyBoardChanged(req, board, "member-added");
 
         return res.status(200).json({
             message: "Member added successfully",
@@ -436,6 +457,8 @@ export const removeBoardMember = async (req, res) => {
         });
         // Kick their open pages out of the board's realtime room
         await removeUserFromBoard(req.app, boardId, memberId);
+        notifyBoardChanged(req, board, "member-removed", [memberId]);
+
         return res.status(200).json({
             message: "Member removed successfully",
             board
@@ -500,6 +523,11 @@ export const toggleStarBoard = async (req, res) => {
                 }
             });
         }
+
+        emitToUsers(req, [userId], "boards:changed", {
+            boardId: String(boardId),
+            change: "starred"
+        });
 
         return res.status(200).json({
             message: isStarred
@@ -568,6 +596,12 @@ export const deleteBoard = async (req, res) => {
         // Tell everyone still viewing the board that it is gone
         await closeBoardRoom(req.app, boardId);
 
+        emitToUsers(
+            req,
+            [board.owner, ...board.members],
+            "boards:changed",
+            { boardId: String(boardId), change: "deleted" }
+        );
 
         return res.status(200).json({
             message: "Board deleted successfully"
