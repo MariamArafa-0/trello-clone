@@ -1,0 +1,17 @@
+$kind: http-request
+description: |-
+  Searches by title (case-insensitive, partial match) among boards the user owns or is a member of, sorted by `updatedAt` descending.
+
+  **Query:** `q` = search term. If `q` is missing/empty, returns 200 with `count: 0` and an empty `boards` array.
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 401 no/invalid token; 500 server error.
+url: "{{baseUrl}}/api/boards/search?q=project?q=project"
+method: GET
+queryParams:
+  - key: q
+    value: project
+    description: Search term matched against board titles
+examples: ./.resources/3. Search Boards.resources/examples
+order: 3000

@@ -5,8 +5,10 @@ import List from "../models/List.js";
 import "../models/Label.js"; // registers the model that populate("labels") needs
 import {
     HttpError,
+    assertBoardActive,
     assertValidId,
     getBoardForMember,
+    getCardForChange,
     getCardForMember,
     sendError
 } from "../utils/access.js";
@@ -39,11 +41,6 @@ const cleanTitle = (value) => {
     return value.trim();
 };
 
-// Nothing on an archived board can be changed (same rule as Member 3's lists).
-const assertBoardActive = (board) => {
-    if (board.isArchived) throw new HttpError(409, "Board is archived. Restore it first.");
-};
-
 // Loads a list and makes sure the user belongs to the list's board.
 const getListForMember = async (listId, userId) => {
     assertValidId(String(listId), "list ID");
@@ -56,11 +53,14 @@ const getListForMember = async (listId, userId) => {
     return list;
 };
 
-// Same as getCardForMember (Member 5's helper) but for changes: also refuses archived boards.
-const getCardForChange = async (cardId, userId) => {
-    const found = await getCardForMember(cardId, userId);
-    assertBoardActive(found.board);
-    return found;
+// A list with a card limit (WIP) refuses new cards once it is full.
+// Only active (non-archived) cards count, like the number shown on the list.
+const assertListHasRoom = async (list) => {
+    if (list.wipLimit == null) return;
+    const count = await Card.countDocuments({ list: list._id, isArchived: false });
+    if (count >= list.wipLimit) {
+        throw new HttpError(409, `"${list.title}" is full (card limit: ${list.wipLimit})`);
+    }
 };
 
 // Position that puts a card at the bottom of a list.
@@ -95,6 +95,7 @@ export const createCard = async (req, res) => {
     try {
         const list = await getListForMember(req.params.listId, req.user._id);
         if (list.isArchived) throw new HttpError(400, "Cannot add cards to an archived list");
+        await assertListHasRoom(list);
 
         const card = await Card.create({
             title: cleanTitle(req.body?.title),
@@ -266,6 +267,8 @@ export const moveCard = async (req, res) => {
             throw new HttpError(400, "A card can only move to a list on the same board");
         }
         if (list.isArchived) throw new HttpError(400, "Cannot move a card to an archived list");
+        // Reordering inside the same list never adds a card, so only a real change of list is checked.
+        if (!card.list.equals(list._id)) await assertListHasRoom(list);
 
         const siblings = await Card.find({
             list: list._id,
@@ -317,6 +320,7 @@ export const archiveCard = async (req, res) => {
             if (!list || list.isArchived) {
                 throw new HttpError(409, "Restore the card's list first");
             }
+            await assertListHasRoom(list);
             card.position = await bottomPosition(card.list);
         }
         card.isArchived = isArchived;
@@ -338,6 +342,10 @@ export const copyCard = async (req, res) => {
     try {
         const { card } = await getCardForChange(req.params.id, req.user._id);
         const source = card.toObject();
+
+        const list = await List.findById(source.list);
+        if (!list || list.isArchived) throw new HttpError(400, "Cannot copy a card into an archived list");
+        await assertListHasRoom(list);
 
         const copy = await Card.create({
             title: `${source.title} (copy)`.slice(0, MAX_TITLE),

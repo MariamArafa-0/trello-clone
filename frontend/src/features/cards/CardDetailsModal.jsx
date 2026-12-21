@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getCardDetails } from "../../services/cardService.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import useBoardSocket from "../../realtime/useBoardSocket.js";
+import { RESYNC_EVENT } from "../../realtime/socket.js";
 import CardMembers from "./CardMembers.jsx";
 import CardLabels from "./CardLabels.jsx";
 import CardDueDate from "./CardDueDate.jsx";
@@ -77,6 +78,14 @@ function CardDetailsModal({ cardId, boardId, boardMembers = [], onClose, renderH
     };
 
     useBoardSocket(boardId, (event, payload) => {
+        // The connection dropped and came back: reload everything this modal shows.
+        if (event === RESYNC_EVENT) {
+            setCommentsVersion((value) => value + 1);
+            setLabelsVersion((value) => value + 1);
+            scheduleCardReload();
+            return;
+        }
+
         const target = payload.cardId ?? payload.card?._id;
 
         if (event === "card:deleted" && target === cardId) {

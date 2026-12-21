@@ -1,0 +1,11 @@
+$kind: http-request
+description: |-
+  Returns every board the logged-in user owns or is a member of, sorted by `updatedAt` descending (most recently updated first). Each board includes `isStarred` for the current user.
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 401 no/invalid token; 500 server error.
+url: "{{baseUrl}}/api/boards"
+method: GET
+examples: ./.resources/2. Get My Boards.resources/examples
+order: 2000

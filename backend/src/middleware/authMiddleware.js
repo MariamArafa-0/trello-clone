@@ -7,7 +7,7 @@ export const authMiddleware=async(req,res,next)=>{
 
     if(!authHeader || !authHeader.startsWith("Bearer ")){
         return res.status(401).json({
-            mesage:"unauthorized, no token provided"
+            message:"unauthorized, no token provided"
         });
     }
 

@@ -1,0 +1,13 @@
+$kind: http-request
+description: |-
+  Returns one board. `owner` and `members` are populated with `fullName`, `username`, `email`, `avatarUrl`. The response also adds `isStarred` and `isOwner` for the current user.
+
+  **Access:** owner or member only.
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 400 invalid board ID; 403 not owner/member; 404 board not found; 401 no/invalid token; 500 server error.
+url: "{{baseUrl}}/api/boards/{{boardId}}"
+method: GET
+examples: ./.resources/4. Get Board by ID.resources/examples
+order: 4000

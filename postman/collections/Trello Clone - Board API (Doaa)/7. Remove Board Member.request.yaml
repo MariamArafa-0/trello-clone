@@ -1,0 +1,13 @@
+$kind: http-request
+description: |-
+  Removes a member from the board. Side effects: the user is also removed from the `assignees` of every card on this board, and the board is removed from their `starredBoards`.
+
+  **Access:** board owner only. The owner cannot be removed.
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 400 invalid board/member ID or trying to remove the owner; 403 not the owner; 404 board not found or user is not a member; 401; 500.
+url: "{{baseUrl}}/api/boards/{{boardId}}/members/{{memberId}}"
+method: DELETE
+examples: ./.resources/7. Remove Board Member.resources/examples
+order: 7000

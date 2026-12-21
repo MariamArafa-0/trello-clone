@@ -1,0 +1,32 @@
+$kind: http-request
+description: |-
+  Updates a board. Partial updates are supported: only the fields sent are changed.
+
+  **Access:** owner or member.
+
+  **Body fields (all optional)**
+  - `title` (string, non-empty if sent)
+  - `description` (string)
+  - `isArchived` (boolean)
+  - `background` (object with string `color` and/or `imageUrl`; omitted sub-fields keep their current values)
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 400 invalid board ID / empty title / wrong field types; 403 not owner/member; 404 board not found; 401; 500.
+url: "{{baseUrl}}/api/boards/{{boardId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "University Project - Updated",
+      "description": "Updated description",
+      "isArchived": false,
+      "background": {
+        "color": "#519839"
+      }
+    }
+examples: ./.resources/5. Update Board.resources/examples
+order: 5000

@@ -1,11 +1,13 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import apiRequest from "../services/api.js";
 import { updateBoard,deleteBoard,toggleStarBoard } from "../services/boardService.js";
 import EditBoardModal from "../features/boards/EditBoardModal.jsx";
 import BoardLists from "../features/boards/BoardLists.jsx";
 import ManageMembersModal from "../features/boards/ManageMembersModal.jsx";
+import useBoardSocket from "../realtime/useBoardSocket.js";
+import { subscribeToUser, RESYNC_EVENT } from "../realtime/socket.js";
 import "./BoardPage.css";
 
 function BoardPage() {
@@ -24,25 +26,50 @@ function BoardPage() {
     const [isStarred, setIsStarred] = useState(false);
     const [isUpdatingStar, setIsUpdatingStar] = useState(false);
 
-    useEffect(() => {
-        const fetchBoard = async () => {
-            try {
-                setLoading(true);
-                setError("");
-                const data = await apiRequest(`/boards/${id}`);
-                const fetchedBoard = data.board || data;
-                setBoard(fetchedBoard);
-                setIsStarred(fetchedBoard.isStarred ?? false);
-
-            } catch (err) {
-                setError(err.message || "Failed to load board");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchBoard();
+    const refreshBoard = useCallback(async () => {
+        try {
+            const data = await apiRequest(`/boards/${id}`);
+            const fetchedBoard = data.board || data;
+            setBoard(fetchedBoard);
+            setIsStarred(fetchedBoard.isStarred ?? false);
+        } catch (err) {
+            console.error("Failed to refresh board after a realtime update:", err);
+        }
     }, [id]);
+
+    useEffect(() => {
+        let active = true;
+
+        apiRequest(`/boards/${id}`)
+            .then((data) => {
+                if (active) {
+                    const fetchedBoard = data.board || data;
+                    setBoard(fetchedBoard);
+                    setIsStarred(fetchedBoard.isStarred ?? false);
+                    setError("");
+                }
+            })
+            .catch((err) => {
+                if (active) setError(err.message || "Failed to load board");
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [id]);
+
+    useBoardSocket(id, (event) => {
+        if (event === "board:updated" || event === RESYNC_EVENT) refreshBoard();
+    });
+
+    useEffect(() => subscribeToUser((event, payload) => {
+        if (event === "boards:changed" && payload?.boardId === id && payload.change === "starred") {
+            refreshBoard();
+        }
+    }), [id, refreshBoard]);
 
     const openEditModal = () => {
         setIsEditModalOpen(true);

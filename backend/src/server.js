@@ -11,16 +11,20 @@ import boardRoutes from "./routes/boardRoutes.js";
 import collaborationRoutes from "./routes/collaborationRoutes.js";
 import cardRoutes from "./routes/cardRoutes.js";
 import { initSocket } from "./socket/index.js";
+import { allowOrigin } from "./utils/cors.js";
 
 dotenv.config();
-// Use Google and Cloudflare DNS (fixes "querySrv ECONNREFUSED" on some networks)
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
+// Optional: set DNS_SERVERS=8.8.8.8,1.1.1.1 in .env only if you get "querySrv ECONNREFUSED"
+// when connecting to MongoDB Atlas on your network. It is not needed on most hosts.
+if (process.env.DNS_SERVERS) {
+    dns.setServers(process.env.DNS_SERVERS.split(",").map((item) => item.trim()).filter(Boolean));
+}
 
 const app = express();
 const httpServer = http.createServer(app);
 initSocket(httpServer, app); // real-time: sockets share the same port
 
-app.use(cors());
+app.use(cors({ origin: allowOrigin }));
 app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/auth", authRoutes);

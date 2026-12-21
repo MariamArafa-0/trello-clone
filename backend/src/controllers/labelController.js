@@ -4,6 +4,7 @@ import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
+    getBoardForChange,
     getBoardForMember,
     sendError
 } from "../utils/access.js";
@@ -39,7 +40,7 @@ export const getBoardLabels = async (req, res) => {
 // POST /api/boards/:boardId/labels   body: { name?, color }
 export const createLabel = async (req, res) => {
     try {
-        const board = await getBoardForMember(req.params.boardId, req.user._id);
+        const board = await getBoardForChange(req.params.boardId, req.user._id);
 
         const label = await Label.create({
             name: req.body?.name === undefined ? "" : validateName(req.body.name),
@@ -61,7 +62,7 @@ const getLabelForMember = async (labelId, userId) => {
     if (!label) {
         throw new HttpError(404, "Label not found");
     }
-    await getBoardForMember(label.board, userId);
+    await getBoardForChange(label.board, userId);
     return label;
 };
 

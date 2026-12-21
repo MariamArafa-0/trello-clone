@@ -1,0 +1,22 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/api/boards/search?q=project?q=project"
+  method: GET
+  queryParams:
+    - key: q
+      value: project
+      description: Search term matched against board titles
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: text
+    content: |-
+      {
+        "message": "No search term provided",
+        "count": 0,
+        "boards": []
+      }
+order: 2000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: |-
+  Adds an existing user to the board's `members`.
+
+  **Access:** board owner only.
+
+  **Body:** `memberId` (string, required, valid user ObjectId).
+
+  **Auth:** Bearer token required.
+
+  **Errors:** 400 invalid board ID or missing/invalid member ID; 403 not the owner; 404 board not found or user to invite not found; 409 user is already a member; 401; 500.
+url: "{{baseUrl}}/api/boards/{{boardId}}/members"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "memberId": "{{memberId}}"
+    }
+examples: ./.resources/6. Add Board Member.resources/examples
+order: 6000

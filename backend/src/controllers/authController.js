@@ -67,6 +67,9 @@ export const loginUser=async(req,res)=>{
         if(!email || !password){
             return res.status(400).json({message:"Please fill in all required fields"});
         }
+        if(typeof email !== "string" || typeof password !== "string"){
+            return res.status(400).json({message:"Invalid input"});
+        }
 
         const user=await User.findOne({
             email:email.trim().toLowerCase()

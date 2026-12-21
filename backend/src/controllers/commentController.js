@@ -3,7 +3,8 @@ import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
-    getBoardForMember,
+    getBoardForChange,
+    getCardForChange,
     getCardForMember,
     sendError
 } from "../utils/access.js";
@@ -39,7 +40,7 @@ export const getComments = async (req, res) => {
 // POST /api/cards/:id/comments
 export const addComment = async (req, res) => {
     try {
-        const { card } = await getCardForMember(req.params.id, req.user._id);
+        const { card } = await getCardForChange(req.params.id, req.user._id);
         const text = validateText(req.body?.text);
 
         const comment = await Comment.create({
@@ -65,7 +66,7 @@ const getOwnComment = async (commentId, user) => {
     if (!comment) {
         throw new HttpError(404, "Comment not found");
     }
-    await getBoardForMember(comment.board, user._id);
+    await getBoardForChange(comment.board, user._id);
 
     if (!comment.author.equals(user._id)) {
         throw new HttpError(403, "You can only change your own comments");

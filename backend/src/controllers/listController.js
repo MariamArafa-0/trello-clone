@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { emitBoardEvent } from "../utils/boardEvents.js";
 import Board from "../models/Board.js";
 import List from "../models/List.js";
 import Card from "../models/Card.js";
@@ -51,34 +52,67 @@ export async function getLists(req, res) {
     }
 }
 
-// Serialize writes on the same board. Atlas retries conflicting transactions,
-// so simultaneous additions cannot both take the same last position.
+// Serialize writes on the same board and broadcast successful changes
+// to every other member currently subscribed to that board.
 function writeList(action, status = 200, archived = false) {
     return async (req, res) => {
         try {
             const { id, listId } = req.params;
+
             assertValidId(id, "board ID");
             if (listId) assertValidId(listId, "list ID");
+
             const result = await mongoose.connection.transaction(async session => {
                 const board = await Board.findOneAndUpdate({
-                    _id: id, isArchived: false,
-                    $or: [{ members: req.user._id }, { owner: req.user._id }]
-                }, { $inc: { __v: 1 } }, { session, timestamps: false });
+                    _id: id,
+                    isArchived: false,
+                    $or: [
+                        { members: req.user._id },
+                        { owner: req.user._id }
+                    ]
+                }, {
+                    $inc: { __v: 1 }
+                }, {
+                    session,
+                    timestamps: false
+                });
+
                 if (!board) throw new HttpError(404, "Board unavailable");
 
                 const list = listId
-                    ? await List.findOne({ board: id, _id: listId, ...(archived === null ? {} : { isArchived: archived }) }).session(session)
+                    ? await List.findOne({
+                        board: id,
+                        _id: listId,
+                        ...(archived === null ? {} : { isArchived: archived })
+                    }).session(session)
                     : null;
-                if (listId && !list) throw new HttpError(404, "List unavailable");
-                return action({ boardId: id, list, body: req.body ?? {}, session });
+
+                if (listId && !list) {
+                    throw new HttpError(404, "List unavailable");
+                }
+
+                return action({
+                    boardId: id,
+                    list,
+                    body: req.body ?? {},
+                    session
+                });
             });
+
+            // Broadcast only after the database transaction succeeds.
+            const changedListId = result?.list?._id ?? result?.deletedId ?? listId;
+
+            emitBoardEvent(req, id, "list:changed", {
+                ...(changedListId ? { listId: String(changedListId) } : {})
+            });
+
             res.status(status).json(result);
+
         } catch (error) {
             sendError(res, error, "Could not save list changes");
         }
     };
 }
-
 export const createList = writeList(async ({ boardId, body, session }) => {
     const title = cleanTitle(body.title);
     const last = await List.findOne(activeLists(boardId))

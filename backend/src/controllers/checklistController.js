@@ -3,8 +3,8 @@ import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
-    getBoardForMember,
-    getCardForMember,
+    getBoardForChange,
+    getCardForChange,
     sendError
 } from "../utils/access.js";
 
@@ -29,7 +29,7 @@ const getChecklistContext = async (checklistId, userId) => {
     if (!card) {
         throw new HttpError(404, "Checklist not found");
     }
-    await getBoardForMember(card.board, userId);
+    await getBoardForChange(card.board, userId);
 
     return { card, checklist: card.checklists.id(checklistId) };
 };
@@ -41,7 +41,7 @@ const getItemContext = async (itemId, userId) => {
     if (!card) {
         throw new HttpError(404, "Checklist item not found");
     }
-    await getBoardForMember(card.board, userId);
+    await getBoardForChange(card.board, userId);
 
     const checklist = card.checklists.find((list) => list.items.id(itemId));
     return { card, checklist, item: checklist.items.id(itemId) };
@@ -50,7 +50,7 @@ const getItemContext = async (itemId, userId) => {
 // POST /api/cards/:id/checklists   body: { title }
 export const createChecklist = async (req, res) => {
     try {
-        const { card } = await getCardForMember(req.params.id, req.user._id);
+        const { card } = await getCardForChange(req.params.id, req.user._id);
 
         const title = req.body?.title === undefined
             ? "Checklist"

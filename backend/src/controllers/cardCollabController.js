@@ -4,6 +4,7 @@ import { emitBoardEvent } from "../utils/boardEvents.js";
 import {
     HttpError,
     assertValidId,
+    getCardForChange,
     getCardForMember,
     sendError
 } from "../utils/access.js";
@@ -42,7 +43,7 @@ export const updateCardMembers = async (req, res) => {
             throw new HttpError(400, "Provide at least one user in add or remove");
         }
 
-        const { card, board } = await getCardForMember(req.params.id, req.user._id);
+        const { card, board } = await getCardForChange(req.params.id, req.user._id);
 
         // Integrity rule: only board members can be assigned
         for (const userId of add) {
@@ -79,7 +80,7 @@ export const updateCardLabels = async (req, res) => {
             throw new HttpError(400, "Provide at least one label in add or remove");
         }
 
-        const { card } = await getCardForMember(req.params.id, req.user._id);
+        const { card } = await getCardForChange(req.params.id, req.user._id);
 
         // Integrity rule: every label must belong to the card's board
         if (add.length > 0) {
@@ -128,7 +129,7 @@ export const updateCardDueDate = async (req, res) => {
             throw new HttpError(400, "Provide dueDate, startDate or isComplete");
         }
 
-        const { card } = await getCardForMember(req.params.id, req.user._id);
+        const { card } = await getCardForChange(req.params.id, req.user._id);
 
         if (dueDate !== undefined) {
             card.dueDate = parseDate(dueDate, "dueDate") ?? undefined;

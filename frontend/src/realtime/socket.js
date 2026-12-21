@@ -11,15 +11,36 @@ import { io } from "socket.io-client";
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
 
 let socket = null;
+let hasConnected = false; // true after the first successful connection, so a later "connect" is a reconnect
 const boards = new Map(); // boardId -> Set of listener functions
+const userListeners = new Set();
 
-const joinBoard = (boardId) => {
+// Sent to a board's listeners after the connection came back and the board room was joined again.
+// Events that happened while the browser was offline are lost, so listeners should reload their data.
+export const RESYNC_EVENT = "socket:reconnected";
+
+// onJoined runs only when the server accepted the join
+const joinBoard = (boardId, onJoined) => {
     socket.emit("board:join", boardId, (answer) => {
-        if (!answer?.ok) console.warn("Could not join board room:", answer?.message);
+        if (!answer?.ok) {
+            console.warn("Could not join board room:", answer?.message);
+            return;
+        }
+        onJoined?.();
     });
 };
 
+/*const joinBoard = (boardId) => {
+    socket.emit("board:join", boardId, (answer) => {
+        console.log("Board join response:", boardId, answer);
+    });
+};*/
+
 const dispatch = (event, payload) => {
+    if (event === "boards:changed") {
+        userListeners.forEach((listener) => listener(event, payload));
+        return;
+    }
     if (!payload?.boardId) return; // only board events carry a board id
     boards.get(String(payload.boardId))?.forEach((listener) => listener(event, payload));
 };
@@ -30,13 +51,23 @@ const getSocket = () => {
             autoConnect: false,
             auth: (callback) => callback({ token: localStorage.getItem("token") })
         });
-        socket.on("connect", () => boards.forEach((_, boardId) => joinBoard(boardId)));
-        socket.on("disconnect", (reason) => {
-            // Network drops and server restarts reconnect by themselves. When the server closes the
-            // connection on purpose, the client does not retry, so do it here while a board is open.
-            if (reason === "io server disconnect" && boards.size > 0) socket.connect();
+        socket.on("connect", () => {
+            const isReconnect = hasConnected;
+            hasConnected = true;
+            // Ask for the resync only after the room is joined again, so no event can slip in between.
+            boards.forEach((_, boardId) =>
+                joinBoard(boardId, isReconnect ? () => dispatch(RESYNC_EVENT, { boardId }) : undefined));
+            if (isReconnect) userListeners.forEach((listener) => listener("boards:changed", { change: "reconnected" }));
         });
+        socket.on("disconnect", (reason) => {
+             //Network drops and server restarts reconnect by themselves. When the server closes the
+             //connection on purpose, the client does not retry, so do it here while subscribed.
+            if (reason === "io server disconnect" && (boards.size > 0 || userListeners.size > 0)) socket.connect();
+        });
+       
         socket.onAny(dispatch);
+        
+
     }
     return socket;
 };
@@ -60,7 +91,24 @@ export const subscribeToBoard = (boardId, listener) => {
 
         boards.delete(boardId);
         if (current.connected) current.emit("board:leave", boardId);
-        if (boards.size === 0) current.disconnect();
+        if (boards.size === 0 && userListeners.size === 0) {
+            hasConnected = false; // a deliberate disconnect is not a dropped connection
+            current.disconnect();
+        }
+    };
+};
+
+export const subscribeToUser = (listener) => {
+    const current = getSocket();
+    userListeners.add(listener);
+    current.connect();
+
+    return () => {
+        userListeners.delete(listener);
+        if (boards.size === 0 && userListeners.size === 0) {
+            hasConnected = false;
+            current.disconnect();
+        }
     };
 };
 

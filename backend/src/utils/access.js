@@ -36,6 +36,18 @@ export const getBoardForMember = async (boardId, userId) => {
     return board;
 };
 
+// Nothing on an archived board can be changed (reads are still allowed).
+export const assertBoardActive = (board) => {
+    if (board.isArchived) throw new HttpError(409, "Board is archived. Restore it first.");
+};
+
+// Same as getBoardForMember, but for changes: also refuses archived boards.
+export const getBoardForChange = async (boardId, userId) => {
+    const board = await getBoardForMember(boardId, userId);
+    assertBoardActive(board);
+    return board;
+};
+
 // Loads a card and makes sure the user belongs to the card's board.
 // Replace the body with Member 2's requireBoardMember if it is shared later.
 export const getCardForMember = async (cardId, userId) => {
@@ -47,6 +59,13 @@ export const getCardForMember = async (cardId, userId) => {
     }
     const board = await getBoardForMember(card.board, userId);
     return { card, board };
+};
+
+// Same as getCardForMember, but for changes: also refuses archived boards.
+export const getCardForChange = async (cardId, userId) => {
+    const found = await getCardForMember(cardId, userId);
+    assertBoardActive(found.board);
+    return found;
 };
 
 // Sends the right response for an error thrown inside a controller.
