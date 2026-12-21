@@ -51,7 +51,7 @@ body {
 
 
 .auth-card::before {
-  content: "Trello";
+  content: "TaskFlow";
   display: flex;
   align-items: center;
   justify-content: center;
