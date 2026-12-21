@@ -22,11 +22,15 @@ export const RESYNC_EVENT = "socket:reconnected";
 // onJoined runs only when the server accepted the join
 const joinBoard = (boardId, onJoined) => {
     socket.emit("board:join", boardId, (answer) => {
+<<<<<<< HEAD
         if (!answer?.ok) {
             console.warn("Could not join board room:", answer?.message);
             return;
         }
         onJoined?.();
+=======
+       if (!answer?.ok) console.warn("Could not join board room:", answer?.message);
+>>>>>>> df8371fbc09160da4b7efdcfa399c5c36416e4bc
     });
 };
 
@@ -51,6 +55,7 @@ const getSocket = () => {
             autoConnect: false,
             auth: (callback) => callback({ token: localStorage.getItem("token") })
         });
+<<<<<<< HEAD
         socket.on("connect", () => {
             const isReconnect = hasConnected;
             hasConnected = true;
@@ -64,6 +69,14 @@ const getSocket = () => {
              //connection on purpose, the client does not retry, so do it here while subscribed.
             if (reason === "io server disconnect" && (boards.size > 0 || userListeners.size > 0)) socket.connect();
         });
+=======
+        socket.on("connect", () => boards.forEach((_, boardId) => joinBoard(boardId)));
+        socket.on("disconnect", (reason) => {
+             //Network drops and server restarts reconnect by themselves. When the server closes the
+             //connection on purpose, the client does not retry, so do it here while a board is open.
+            if (reason === "io server disconnect" && boards.size > 0) socket.connect();
+        });
+>>>>>>> df8371fbc09160da4b7efdcfa399c5c36416e4bc
        
         socket.onAny(dispatch);
         
