@@ -120,7 +120,17 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
     const [error, setError] = useState("");
     const [refresh, setRefresh] = useState(0);
     const cardData = useBoardCards(boardId, refresh);
-    // Real-time: reload lists and cards when another member changes the board
+    const { error: cardError, setError: clearCardError } = cardData;
+
+    useEffect(() => {
+        if (!cardError?.includes("is full (card limit:")) return;
+
+        const timer = setTimeout(() => {
+            clearCardError("");
+        }, 5000);
+
+        return () => clearTimeout(timer);
+    }, [cardError, clearCardError]);
     const navigate = useNavigate();
     useBoardRealtime(boardId, {
         onChange: () => setRefresh(value => value + 1),
@@ -282,7 +292,18 @@ export default function BoardLists({ boardId, members, archiveOpen, onArchiveClo
             </div>}
             <CardToolbar boardId={boardId} filter={filter} setFilter={setFilter}
                 labels={labelsOnBoard} members={members ?? []} />
-            {cardData.error && <div role="alert">{cardData.error} <button onClick={() => cardData.setError("")}>Dismiss</button></div>}
+                        {cardData.error && (
+                <div role="alert" className="m3-card-alert">
+                    <span className="m3-alert-icon" aria-hidden="true">⚠</span>
+                    <span className="m3-alert-message">{cardData.error}</span>
+                    <button
+                        type="button"
+                        onClick={() => cardData.setError("")}
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
             {error && <div role="alert">{error} <button onClick={() => {
                 setError("");
                 setRefresh(value => value + 1);

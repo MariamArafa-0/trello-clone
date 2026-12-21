@@ -258,3 +258,44 @@
     .list-row.m3-dragging > article.list-column { transition: none; }
     .list-row.m3-dragging > article.m3-list-dragged { transform: translateX(var(--m3-drag-x, 0px)); }
 }
+
+.board-lists .m3-card-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    border: 1px solid #f1cc96;
+    border-radius: 12px;
+    background: #fff4e5;
+    color: #92400e;
+}
+
+.m3-alert-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.m3-alert-message {
+    flex: 1;
+}
+
+.board-lists .m3-card-alert button {
+    padding: 8px 14px;
+    background: #ffffff;
+    color: #92400e;
+    border: 1px solid #d6b58e;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10);
+}
+
+.board-lists .m3-card-alert button:hover {
+    background: #ffe7c2;
+}
+
+.board-lists .m3-card-alert button:focus-visible {
+    outline: 2px solid #92400e;
+    outline-offset: 2px;
+}
