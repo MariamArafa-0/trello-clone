@@ -1,8 +1,13 @@
 import { useState } from "react";
 import ArchivedItems from "./ArchivedItems.jsx";
+import { cardArchiveAdapter } from "../cards/cardsService.js";
 import "./BoardLists.css";
 
-export default function WorkspaceArchiveButton({ adapters, onChanged }) {
+const workspaceAdapters = {
+    cards: cardArchiveAdapter
+};
+
+export default function WorkspaceArchiveButton({ adapters = workspaceAdapters, onChanged }) {
     const [open, setOpen] = useState(false);
     return <>
         <button type="button" className="m3-archive-launch" onClick={() => setOpen(true)}>Archived items</button>

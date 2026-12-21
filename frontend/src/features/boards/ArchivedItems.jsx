@@ -33,7 +33,7 @@ export default function ArchivedItems({ scope = "board", boardId, onClose, onCha
     const filtered = items.filter(item => `${item.title} ${item.boardTitle ?? ""}`.toLowerCase().includes(query.toLowerCase()));
     return <ListDialog title="Archived items" onClose={onClose} busy={busy}>
         <div className="m3-archive-tabs" role="group" aria-label="Archived item type">
-            {(scope === "workspace" ? ["boards", "lists", "cards"] : ["lists", "cards"]).map(t =>
+            {(scope === "workspace" ? ["boards", "lists", "cards"] : ["lists", "cards"]).filter(t => t === "lists" || adapters[t]).map(t =>
                 <button key={t} type="button" aria-pressed={tab === t} disabled={busy} onClick={() => { if (tab === t) return; setTab(t); setItems([]); setLoading(true); setQuery(""); setDeleting(null); }}>{t}</button>)}
         </div>
         <input aria-label="Search archived items" placeholder={`Search archived ${tab}...`} value={query} onChange={e => setQuery(e.target.value)} />

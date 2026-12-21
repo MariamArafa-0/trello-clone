@@ -1,7 +1,8 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import useBoards from "../hooks/useBoards.js";
 import BoardCard from "../features/boards/BoardCard.jsx";
 import CreateBoardModal from "../features/boards/CreateBoardModal.jsx";
+import WorkspaceArchiveButton from "../features/boards/WorkspaceArchiveButton.jsx";
 import "./Dashboard.css";
 function Dashboard() {
 
@@ -37,6 +38,8 @@ function Dashboard() {
                         <h1>Your boards</h1>
                     </div>
 
+                    <div className="dashboard-header-actions">
+                        <WorkspaceArchiveButton />
                     <button
                         type="button"
                         className="create-board-button"
@@ -45,6 +48,7 @@ function Dashboard() {
                         <span className="create-board-icon" aria-hidden="true">+</span>
                         <span>Create board</span>
                     </button>
+                    </div>
                 </div>
                 {error && <p className="error-message">{error}</p>}
 
